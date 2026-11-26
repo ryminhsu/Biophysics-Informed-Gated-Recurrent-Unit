@@ -9,6 +9,7 @@ FILES = {
     'observations': 'nrm1010_phalaris_20122025.csv',
     'modvege_params': 'calibrated_biophyscial_properties(phalaris with GREEN)_15D_Cross.csv',
     'modvege_vars': 'paddock_biophysical_variables_2024 (All).csv',
+    'farms': 'paddock_farm.csv',   # PADDOCK_ID, FARM_ID; only needed by run_holdout.py
 }
 
 EPOCHS = 12

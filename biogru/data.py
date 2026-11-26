@@ -68,22 +68,26 @@ def make_windows(features, aux, lookback):
     return np.array(X), np.array(y), np.array(bp)
 
 
-def create_datasets(df, lookback, train, val, test, extra=AVG15, scaling='paddock', sequence=True):
+def create_datasets(df, lookback, train, val, test, extra=AVG15, scaling='paddock', sequence=True, holdout=None):
     """Scaled windows for the three periods.
 
     Scalers are fitted on the training period only (per paddock, or over all paddocks with scaling='global').
     A window belongs to the period of its target date, so the first test forecast uses the last `lookback`
     observations of the validation period as inputs.
+    holdout: paddock indices kept out of training and validation; the test tensors then hold only these
+    paddocks, and a global scaler is fitted on the remaining ones.
     Returns (X, y, bp) tensors for train / val / test and a dict with the windows and scaler of each paddock;
     bp holds SumT and the paddock index for every step of the window.
     """
     df = df.copy()
     features = LABEL + DAILY + list(extra)
+    holdout = set() if holdout is None else set(holdout)
 
     shared = None
     if scaling == 'global':
+        rows = date_mask(df['OBSERVATION_DATE'], *train) & ~df['PADDOCK_ID_ENCODED'].isin(holdout)
         shared = MinMaxScaler(feature_range=(-1, 1))
-        shared.fit(df.loc[date_mask(df['OBSERVATION_DATE'], *train), features])
+        shared.fit(df.loc[rows, features])
 
     parts = {'train': [], 'val': [], 'test': []}
     paddocks = {}
@@ -108,7 +112,8 @@ def create_datasets(df, lookback, train, val, test, extra=AVG15, scaling='paddoc
             paddocks[pid][name] = {'X': torch.tensor(X[m], dtype=torch.float32),
                                    'y': torch.tensor(y[m], dtype=torch.float32),
                                    'date': target_dates[m]}
-            if any(m):
+            wanted = (pid in holdout) == (name == 'test') if holdout else True
+            if any(m) and wanted:
                 parts[name].append((X[m], y[m], bp[m]))
 
     def stack(chunks):
@@ -117,10 +122,13 @@ def create_datasets(df, lookback, train, val, test, extra=AVG15, scaling='paddoc
     return stack(parts['train']), stack(parts['val']), stack(parts['test']), paddocks
 
 
-def get_eval_data(paddocks, split):
-    """All windows of one split with the label range of each sample (for back-scaling) and its paddock index."""
+def get_eval_data(paddocks, split, only=None):
+    """All windows of one split (optionally of the paddocks in `only`) with the label range of each sample
+    (for back-scaling) and its paddock index."""
     X, y, ids, lo, hi = [], [], [], [], []
     for pid, d in paddocks.items():
+        if only is not None and pid not in only:
+            continue
         n = d[split]['y'].shape[0]
         X.append(d[split]['X'])
         y.append(d[split]['y'])

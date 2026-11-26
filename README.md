@@ -27,6 +27,7 @@ table and estimated by backpropagation together with the network. At forecast ti
     run_comparison.py      Bio-GRU against the baselines
     run_ablation.py        ablation of Bio-GRU components
     run_sensitivity.py     sensitivity to hyperparameters and to the look-up table starting values
+    run_holdout.py         forecasts for paddocks left out of training (grouped k-fold over farms)
     tune.py                Optuna search on the validation period
 
 ## Setup
@@ -51,6 +52,7 @@ expects. Three datasets share the same 94 paddocks and differ in their periods:
     python run_comparison.py --dataset D3
     python run_ablation.py --dataset D3
     python run_sensitivity.py --dataset D3
+    python run_holdout.py --dataset D3 --scaling paddock
     python tune.py --dataset D3
 
 Each script writes a CSV to `results/`. Every model is trained 10 times; run k uses seed 42 + k for all

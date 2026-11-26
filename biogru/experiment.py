@@ -2,6 +2,7 @@
 import copy
 
 import numpy as np
+import pandas as pd
 from sklearn.ensemble import BaggingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeRegressor
@@ -11,7 +12,8 @@ import configs
 from .baselines import GC_LSTM, RNN_TCN, BiLSTM, MultiChannelClimateCNN
 from .data import AVG15, MODVEGE_VARS, create_datasets, get_eval_data, load_data, read_tables
 from .models import GRU, BioGRU
-from .train import evaluate, fit, set_seed
+from .data import minmax_inverse
+from .train import evaluate, fit, metrics, predict, set_seed
 
 DEEP = ('Bio-GRU', 'Bio-GRU-C', 'GRU', 'GC-LSTM', 'RNN-TCN', '1D-CNN', 'BI-LSTM')
 CLASSIC = ('Linear Regression', 'Random Forest', 'XGBoost', 'Bootstrapped Bagging')
@@ -86,6 +88,46 @@ def run(name, cfg, runs=None, split='test', scaling='paddock', par_conversion=Tr
             model.fit(train[0].numpy(), train[1].numpy())
         X, y, label_range, ids = get_eval_data(paddocks, split)
         scores.append(evaluate(model, X, y, label_range, ids))
+    return np.array(scores)
+
+
+def paddock_folds(df, n_folds=5):
+    """Folds of paddock indices; paddocks of one farm always fall in the same fold."""
+    from sklearn.model_selection import GroupKFold
+    farms = pd.read_csv(f"{configs.DATA_DIR}/{configs.FILES['farms']}")
+    pads = df[['PADDOCK_ID', 'PADDOCK_ID_ENCODED']].drop_duplicates().merge(farms, on='PADDOCK_ID')
+    return [set(pads['PADDOCK_ID_ENCODED'].values[idx])
+            for _, idx in GroupKFold(n_folds).split(pads, groups=pads['FARM_ID'])]
+
+
+def run_holdout(name, cfg, n_folds=5, scaling='paddock', runs=None):
+    """Spatial hold-out: each fold of paddocks is left out of training and validation and forecast in the
+    test period by a model trained on the other paddocks. Test forecasts of all folds are pooled per seed.
+
+    scaling='paddock': a held-out paddock is scaled with its own records from the training period (inputs only);
+    scaling='global': one scaler fitted on the training paddocks.
+    """
+    year = cfg['test'][0][0]
+    df, _, n_paddocks = load_data(*tables(), year, configs.N_PADDOCKS)
+    folds = paddock_folds(df, n_folds)
+    bio = cfg['biogru']
+
+    scores = []
+    for k in range(runs or configs.RUNS):
+        y_true, y_pred = [], []
+        for held in folds:
+            set_seed(42 + k)
+            train, val, _, paddocks = create_datasets(df, cfg['lookback'], cfg['train'], cfg['val'], cfg['test'],
+                                                      scaling=scaling, sequence=name in DEEP, holdout=held)
+            model = build(name, cfg, train[0].size(-1), n_paddocks, None)
+            if name in DEEP:
+                fit(model, train, val, paddocks, configs.EPOCHS, configs.BATCH_SIZE, cfg['lr'], bio['lr_bio'], bio['alpha'])
+            else:
+                model.fit(train[0].numpy(), train[1].numpy())
+            X, y, label_range, ids = get_eval_data(paddocks, 'test', only=held)
+            y_pred.append(predict(model, X, label_range, ids))
+            y_true.append(minmax_inverse(np.asarray(y).reshape(-1, 1), *label_range))
+        scores.append(metrics(np.concatenate(y_true), np.concatenate(y_pred)))
     return np.array(scores)
 
 

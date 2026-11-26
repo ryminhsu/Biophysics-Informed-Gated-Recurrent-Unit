@@ -1,6 +1,6 @@
 # Data
 
-Place three CSV files here (names are set in `configs.py`).
+Place the CSV files here (names are set in `configs.py`).
 
 **Observations** (`observations`): one row per paddock and observation date, 15 days apart.
 
@@ -18,5 +18,8 @@ the calibrated values of `RUEmax`, `alpha_PAR`, `T0`, `T1`, `T2`, `SLA`, `K_DV`,
 
 **ModVege variables** (`modvege_vars`): `GRO`, `PGRO`, `SEN`, `GV_AGE`, `ENV` per paddock and observation
 date, simulated with the calibrated ModVege. Used as inputs of GC-LSTM.
+
+**Farms** (`farms`): `PADDOCK_ID`, `FARM_ID`. Only used by `run_holdout.py`, which keeps the paddocks of one
+farm in the same fold.
 
 Radiation is converted to photosynthetically active radiation (factor 0.45) when the data are loaded.

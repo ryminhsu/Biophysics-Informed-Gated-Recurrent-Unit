@@ -84,9 +84,13 @@ def predict(model, X, label_range, paddock_ids=None):
     return minmax_inverse(np.asarray(y).reshape(-1, 1), *label_range)
 
 
+def metrics(y_true, y_pred):
+    return (r2_score(y_true, y_pred), np.sqrt(mean_squared_error(y_true, y_pred)),
+            mean_absolute_error(y_true, y_pred), smape(y_true, y_pred))
+
+
 def evaluate(model, X, y, label_range, paddock_ids=None):
     """R2, RMSE, MAE and SMAPE on the original scale."""
     y_pred = predict(model, X, label_range, paddock_ids)
     y_true = minmax_inverse(np.asarray(y).reshape(-1, 1), *label_range)
-    return (r2_score(y_true, y_pred), np.sqrt(mean_squared_error(y_true, y_pred)),
-            mean_absolute_error(y_true, y_pred), smape(y_true, y_pred))
+    return metrics(y_true, y_pred)
