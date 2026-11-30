@@ -34,8 +34,7 @@ def build(name, cfg, input_dim, n_paddocks, calibrated):
         return BioGRU(input_dim, n_paddocks, b['hidden_size'], b['dropout'], init=cfg['init'])
     if name == 'Bio-GRU-C':
         b = cfg['biogru']
-        return BioGRU(input_dim, n_paddocks, b['hidden_size'], b['dropout'],
-                      init=cfg['biogru_c']['init'], paddock_init=calibrated)
+        return BioGRU(input_dim, n_paddocks, b['hidden_size'], b['dropout'], init=cfg['init'], paddock_init=calibrated)
     if name == 'GRU':
         return GRU(input_dim, cfg['biogru']['hidden_size'], cfg['biogru']['dropout'])
     if name == 'BI-LSTM':
@@ -68,9 +67,8 @@ def run(name, cfg, runs=None, split='test', scaling='paddock', par_conversion=Tr
     cfg['init'].update(overrides.pop('init', {}))
     lookback = overrides.get('lookback', cfg['lookback'])
     eta = overrides.get('eta', cfg['eta'])
-    bio = cfg['biogru_c'] if name == 'Bio-GRU-C' else cfg['biogru']
-    alpha = overrides.get('alpha', bio['alpha'])
-    eta_bio = overrides.get('eta_bio', bio['eta_bio'])
+    alpha = overrides.get('alpha', cfg['biogru']['alpha'])
+    eta_bio = overrides.get('eta_bio', cfg['biogru']['eta_bio'])
 
     year = cfg['test'][0][0]
     df, calibrated, n_paddocks = load_data(*tables(), year, configs.N_PADDOCKS, par_conversion)

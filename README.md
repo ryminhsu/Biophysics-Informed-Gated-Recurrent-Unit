@@ -88,7 +88,8 @@ Three datasets share the paddocks and differ in their periods:
 
 The window length and the learning rate are fixed per dataset for all models. `results/tuning/` keeps every
 trial, the five candidates and the selected setting of each search; `configs.py` holds the selected settings.
-GC-LSTM and Bio-GRU-C use the settings of the original submission.
+GC-LSTM uses the settings of the original submission. Bio-GRU-C is Bio-GRU with the look-up table started
+from the per-paddock Modvege calibration; all other settings are those of Bio-GRU.
 
     python tune.py --dataset D3 --model "Bio-GRU"
 

@@ -27,8 +27,6 @@ D1 = {
     'init': {'RUEmax': 3.0, 'alpha_PAR': 0.045, 'T0': 4.0, 'T1': 10.0, 'T2': 20.0, 'SLA': 0.025, 'K': 0.0011,
              'gamma': 0.4, 'percentLAM': 0.68, 'ST1': 700.0, 'ST2': 1350.0, 'maxSEA': 1.3, 'NI': 0.72,
              'AGE': 1.1, 'W': 0.8, 'beta': 1.2},
-    # Bio-GRU-C: look-up table started from the per-paddock Modvege calibration
-    'biogru_c': {'alpha': 1.0, 'eta_bio': 0.015, 'init': {'AGE': 1.1, 'W': 0.72, 'beta': 0.52}},
     'bilstm': {'hidden_size_1': 32, 'dropout_rate': 0.05},
     'gc_lstm': {'init_w': 0.8, 'climate_encoder_size': 20, 'bio_encoder_size': 8, 'embed_dim': 24,
                 'fc_hidden_size': 12, 'dropout_rate': 0.05},
@@ -54,8 +52,6 @@ D2 = {
     'init': {'RUEmax': 3.0, 'alpha_PAR': 0.045, 'T0': 4.0, 'T1': 10.0, 'T2': 20.0, 'SLA': 0.025, 'K': 0.0013,
              'gamma': 0.4, 'percentLAM': 0.68, 'ST1': 700.0, 'ST2': 1350.0, 'maxSEA': 1.3, 'NI': 0.99,
              'AGE': 1.9, 'W': 0.7, 'beta': 0.6},
-    # Bio-GRU-C: look-up table started from the per-paddock Modvege calibration
-    'biogru_c': {'alpha': 0.4, 'eta_bio': 0.012, 'init': {'AGE': 1.8, 'W': 0.5, 'beta': 0.8}},
     'bilstm': {'hidden_size_1': 28, 'dropout_rate': 0.19},
     'gc_lstm': {'init_w': 0.95, 'climate_encoder_size': 24, 'bio_encoder_size': 4, 'embed_dim': 24,
                 'fc_hidden_size': 12, 'dropout_rate': 0.09},
@@ -81,8 +77,6 @@ D3 = {
     'init': {'RUEmax': 3.0, 'alpha_PAR': 0.045, 'T0': 4.0, 'T1': 10.0, 'T2': 20.0, 'SLA': 0.025, 'K': 0.0033,
              'gamma': 0.4, 'percentLAM': 0.68, 'ST1': 700.0, 'ST2': 1350.0, 'maxSEA': 1.3, 'NI': 0.48,
              'AGE': 2.7, 'W': 0.5, 'beta': 0.7},
-    # Bio-GRU-C: look-up table started from the per-paddock Modvege calibration
-    'biogru_c': {'alpha': 0.6, 'eta_bio': 0.005, 'init': {'AGE': 2.88, 'W': 0.27, 'beta': 0.9}},
     'bilstm': {'hidden_size_1': 44, 'dropout_rate': 0.16},
     'gc_lstm': {'init_w': 0.4, 'climate_encoder_size': 28, 'bio_encoder_size': 4, 'embed_dim': 20,
                 'fc_hidden_size': 12, 'dropout_rate': 0.05},

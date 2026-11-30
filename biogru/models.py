@@ -54,7 +54,7 @@ class BioGRU(nn.Module):
     """Two-layer GRU plus a look-up table of paddock-specific biophysical parameters.
 
     init: one starting value per parameter, shared by all paddocks.
-    paddock_init: optional per-paddock arrays (e.g. from a Modvege calibration); they take precedence.
+    paddock_init: optional per-paddock arrays (Bio-GRU-C: Modvege calibration); they take precedence over init.
     The look-up table is only used by the training loss; forecasts come from the GRU.
     """
 
