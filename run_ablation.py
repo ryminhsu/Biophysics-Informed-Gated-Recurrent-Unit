@@ -12,7 +12,7 @@ VARIANTS = [
     ('paddock-wise scaling -> global scaling', 'Bio-GRU', {'scaling': 'global'}),
     ('w/o radiation conversion', 'Bio-GRU', {'par_conversion': False}),
     ('w/o 15-day climate aggregation', 'Bio-GRU', {'aggregated': False}),
-    ('look-up table started from ModVege calibration (Bio-GRU-C)', 'Bio-GRU-C', {}),
+    ('look-up table started from Modvege calibration (Bio-GRU-C)', 'Bio-GRU-C', {}),
 ]
 
 parser = argparse.ArgumentParser()

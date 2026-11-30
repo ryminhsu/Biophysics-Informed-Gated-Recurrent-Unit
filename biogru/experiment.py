@@ -61,16 +61,16 @@ def build(name, cfg, input_dim, n_paddocks, calibrated):
 def run(name, cfg, runs=None, split='test', scaling='paddock', par_conversion=True, aggregated=True, **overrides):
     """Train `name` on dataset `cfg` with seeds 42, 43, ... and score each run on `split`.
 
-    overrides: lookback, lr, alpha, lr_bio, or init (dict of look-up table starting values).
+    overrides: lookback, eta, alpha, eta_bio, or init (dict of look-up table starting values).
     Returns an array with one row (R2, RMSE, MAE, SMAPE) per run.
     """
     cfg = copy.deepcopy(cfg)
     cfg['init'].update(overrides.pop('init', {}))
     lookback = overrides.get('lookback', cfg['lookback'])
-    lr = overrides.get('lr', cfg['lr'])
+    eta = overrides.get('eta', cfg['eta'])
     bio = cfg['biogru_c'] if name == 'Bio-GRU-C' else cfg['biogru']
     alpha = overrides.get('alpha', bio['alpha'])
-    lr_bio = overrides.get('lr_bio', bio['lr_bio'])
+    eta_bio = overrides.get('eta_bio', bio['eta_bio'])
 
     year = cfg['test'][0][0]
     df, calibrated, n_paddocks = load_data(*tables(), year, configs.N_PADDOCKS, par_conversion)
@@ -83,7 +83,7 @@ def run(name, cfg, runs=None, split='test', scaling='paddock', par_conversion=Tr
                                                   extra=extra, scaling=scaling, sequence=name in DEEP)
         model = build(name, cfg, train[0].size(-1), n_paddocks, calibrated)
         if name in DEEP:
-            fit(model, train, val, paddocks, configs.EPOCHS, configs.BATCH_SIZE, lr, lr_bio, alpha)
+            fit(model, train, val, paddocks, configs.EPOCHS, configs.BATCH_SIZE, eta, eta_bio, alpha)
         else:
             model.fit(train[0].numpy(), train[1].numpy())
         X, y, label_range, ids = get_eval_data(paddocks, split)
@@ -121,7 +121,7 @@ def run_holdout(name, cfg, n_folds=5, scaling='paddock', runs=None):
                                                       scaling=scaling, sequence=name in DEEP, holdout=held)
             model = build(name, cfg, train[0].size(-1), n_paddocks, None)
             if name in DEEP:
-                fit(model, train, val, paddocks, configs.EPOCHS, configs.BATCH_SIZE, cfg['lr'], bio['lr_bio'], bio['alpha'])
+                fit(model, train, val, paddocks, configs.EPOCHS, configs.BATCH_SIZE, cfg['eta'], bio['eta_bio'], bio['alpha'])
             else:
                 model.fit(train[0].numpy(), train[1].numpy())
             X, y, label_range, ids = get_eval_data(paddocks, 'test', only=held)

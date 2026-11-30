@@ -1,4 +1,5 @@
-"""Bio-GRU against the baselines on one dataset (Tables 4-6): mean and SD over runs, paired t-test on R2."""
+"""Bio-GRU against the baselines on one dataset (Tables 4-6): mean and SD over runs, paired t-test on R2.
+The scores of every run are also written (results/comparison_<dataset>_runs.csv)."""
 import argparse
 
 import pandas as pd
@@ -17,7 +18,7 @@ args = parser.parse_args()
 cfg = configs.DATASETS[args.dataset]
 
 reference = run('Bio-GRU', cfg)
-rows = []
+rows, runs = [], []
 for name in ['Bio-GRU'] + args.models:
     scores = reference if name == 'Bio-GRU' else run(name, cfg)
     mean, sd = summary(scores)
@@ -27,6 +28,9 @@ for name in ['Bio-GRU'] + args.models:
     # runs are paired by seed; for a model with identical runs this is a one-sample test against its score
     row['p (R2)'] = '-' if name == 'Bio-GRU' else f'{ttest_rel(reference[:, 0], scores[:, 0]).pvalue:.4f}'
     rows.append(row)
+    runs += [{'Model': name, 'Seed': 42 + k, 'R2': r[0], 'RMSE': r[1], 'MAE': r[2], 'SMAPE': r[3]}
+             for k, r in enumerate(scores)]
     print(row, flush=True)
 
 pd.DataFrame(rows).to_csv(f'results/comparison_{args.dataset}.csv', index=False)
+pd.DataFrame(runs).round(4).to_csv(f'results/comparison_{args.dataset}_runs.csv', index=False)

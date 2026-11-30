@@ -1,75 +1,110 @@
-"""Search for the Bio-GRU settings of one dataset with Optuna.
+"""Tune one model on one dataset with Optuna. Only the validation year is used.
 
-A trial trains one model (seed 42) and is scored by R2 on the validation period; the test period is not
-evaluated here. The look-up table starting values are searched inside the bounds used by the model.
---select best    takes the trial with the highest validation R2
---select median  takes, for each parameter, the median over the k trials with the highest validation R2
-The result is printed in the form used in configs.py and written to results/tuning_<dataset>.json.
+Stage 1: 120 TPE trials, one training run each (seed 42), scored by validation R2.
+Stage 2: the five best settings are re-run with seeds 42-51; the highest mean validation R2 is selected.
+Lookback and learning rate are fixed per dataset (configs.py); the search spaces are in search_spaces.json.
+Writes results/tuning/<dataset>_<model>.json with every trial, the stage-2 candidates and the selected setting.
 """
 import argparse
 import copy
 import json
-import statistics
+import os
+import time
 
 import optuna
 
 import configs
 from biogru.experiment import run
-from biogru.models import BOUNDS
+from biogru.models import DEFAULT_INIT
 
-STEP = {'RUEmax': 0.01, 'alpha_PAR': 0.001, 'T0': 0.1, 'T1': 0.1, 'T2': 0.1, 'SLA': 0.001, 'K_DV': 0.0001,
-        'gammaGV': 0.01, 'percentLAM': 0.01, 'ST1': 1.0, 'ST2': 1.0, 'maxSEA': 0.01, 'NI': 0.01,
-        'age': 0.01, 'wr': 0.01, 'gt': 0.01}
-SPACE = {name: (lo, hi, STEP[name]) for name, (lo, hi) in BOUNDS.items()}
-SPACE.update({'alpha': (0.0, 1.0, 0.01), 'lr_bio': (0.003, 0.02, 0.001),
-              'hidden_size': (12, 32, 4), 'dropout': (0.05, 0.1, 0.01)})
-
-parser = argparse.ArgumentParser()
-parser.add_argument('--dataset', choices=configs.DATASETS, default='D3')
-parser.add_argument('--trials', type=int, default=120)
-parser.add_argument('--seed', type=int, default=42, help='seed of the TPE sampler')
-parser.add_argument('--select', choices=['best', 'median'], default='median')
-parser.add_argument('--k', type=int, default=10)
-args = parser.parse_args()
-cfg = configs.DATASETS[args.dataset]
+SPACES = json.load(open('search_spaces.json'))
+KEY = {'BI-LSTM': 'bilstm', '1D-CNN': 'cnn', 'XGBoost': 'xgb', 'Random Forest': 'rf'}
 
 
-def with_params(p):
-    c = copy.deepcopy(cfg)
-    c['biogru'] = {k: p[k] for k in ('hidden_size', 'dropout', 'alpha', 'lr_bio')}
-    c['init'] = {k: p[k] for k in BOUNDS}
-    return c
-
-
-def objective(trial):
+def sample(trial, space):
     p = {}
-    for name, (lo, hi, step) in SPACE.items():
-        p[name] = trial.suggest_int(name, lo, hi, step=step) if name == 'hidden_size' \
-            else trial.suggest_float(name, lo, hi, step=step)
-    return run('Bio-GRU', with_params(p), runs=1, split='val')[0, 0]
+    for name, (kind, *a) in space.items():
+        if kind == 'int':
+            p[name] = trial.suggest_int(name, a[0], a[1], step=a[2])
+        elif kind == 'float':
+            p[name] = round(trial.suggest_float(name, a[0], a[1], step=a[2]), 6)
+        elif kind == 'log':
+            p[name] = float(f'{trial.suggest_float(name, a[0], a[1], log=True):.4g}')
+        else:
+            p[name] = trial.suggest_categorical(name, a[0])
+    return p
 
 
-def on_grid(value, lo, step):
-    return round(lo + round((value - lo) / step) * step, 6)
+def settings(model, p):
+    """Sampled values in the form used in configs.py."""
+    if model == 'Bio-GRU':
+        return {'biogru': {k: p[k] for k in ('hidden_size', 'dropout', 'alpha', 'eta_bio')},
+                'init': {k: p.get(k, v) for k, v in DEFAULT_INIT.items()}}
+    if model == 'RNN-TCN':
+        return {'rnn_tcn': {'lstm_hidden': p['lstm_hidden'], 'tcn_channels': [p['tcn_width']] * 2,
+                            'kernel_size': p['kernel_size'], 'fc_hidden': p['fc_hidden'], 'dropout': p['dropout']}}
+    if model == 'Bootstrapped Bagging':
+        tree = {k[5:]: p[k] for k in ('base_max_depth', 'base_min_samples_split', 'base_min_samples_leaf')}
+        return {'bagging': {'tree': tree, 'n_estimators': p['n_estimators'], 'max_samples': p['max_samples'],
+                            'max_features': p['max_features']}}
+    return {KEY[model]: dict(p)}
 
 
-optuna.logging.set_verbosity(optuna.logging.WARNING)
-study = optuna.create_study(
-    study_name=f'biogru_{args.dataset}_seed{args.seed}', storage=f'sqlite:///results/tuning_{args.dataset}.db',
-    direction='maximize', load_if_exists=True, sampler=optuna.samplers.TPESampler(seed=args.seed))
-study.optimize(objective, n_trials=max(0, args.trials - len(study.trials)))
+def tune(dataset, model, trials=120, top=5, sampler_seed=42, n_paddocks=None):
+    if n_paddocks:
+        configs.N_PADDOCKS = n_paddocks
+    cfg = configs.DATASETS[dataset]
+    space = SPACES[dataset][model]
 
-ranked = sorted(study.trials, key=lambda t: -t.value)
-if args.select == 'best':
-    chosen = dict(ranked[0].params)
-else:
-    chosen = {name: on_grid(statistics.median(t.params[name] for t in ranked[:args.k]), lo, step)
-              for name, (lo, hi, step) in SPACE.items()}
-    chosen['hidden_size'] = int(chosen['hidden_size'])
+    def val_r2(p, runs=None):
+        c = copy.deepcopy(cfg)
+        c.update(settings(model, p))
+        return run(model, c, runs=runs, split='val')[:, 0]
 
-c = with_params(chosen)
-print("'biogru':", c['biogru'])
-print("'init':", c['init'])
-print('validation R2 of the selected setting (seed 42): %.4f' % run('Bio-GRU', c, runs=1, split='val')[0, 0])
-json.dump({'select': args.select, 'k': args.k, 'sampler_seed': args.seed, 'trials': len(study.trials),
-           'biogru': c['biogru'], 'init': c['init']}, open(f'results/tuning_{args.dataset}.json', 'w'), indent=1)
+    t0 = time.time()
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    study = optuna.create_study(direction='maximize', sampler=optuna.samplers.TPESampler(seed=sampler_seed))
+    history = []
+
+    def objective(trial):
+        p = sample(trial, space)
+        score = float(val_r2(p, runs=1)[0])
+        history.append({'trial': trial.number, 'params': p, 'val_r2': score})
+        return score
+
+    study.optimize(objective, n_trials=trials)
+    t1 = time.time()
+
+    candidates = []
+    for h in sorted(history, key=lambda h: -h['val_r2']):
+        if h['params'] not in [c['params'] for c in candidates]:
+            candidates.append({'params': h['params'], 'val_r2_seed42': h['val_r2']})
+        if len(candidates) == top:
+            break
+    for c in candidates:
+        scores = val_r2(c['params'])
+        c['val_r2_runs'], c['val_r2_mean'] = scores.tolist(), float(scores.mean())
+    best = max(candidates, key=lambda c: c['val_r2_mean'])
+    t2 = time.time()
+
+    return {'dataset': dataset, 'model': model, 'trials': trials, 'sampler_seed': sampler_seed,
+            'paddocks': configs.N_PADDOCKS, 'lookback': cfg['lookback'], 'eta': cfg['eta'], 'space': space,
+            'stage1': history, 'stage2': candidates, 'selected': best['params'],
+            'config': settings(model, best['params']), 'val_r2_mean': best['val_r2_mean'],
+            'seconds': {'stage1': t1 - t0, 'stage2': t2 - t1}}
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', choices=configs.DATASETS, default='D3')
+    parser.add_argument('--model', choices=SPACES['D3'], default='Bio-GRU')
+    parser.add_argument('--trials', type=int, default=120)
+    parser.add_argument('--seed', type=int, default=42, help='seed of the TPE sampler')
+    args = parser.parse_args()
+
+    result = tune(args.dataset, args.model, args.trials, sampler_seed=args.seed)
+    os.makedirs('results/tuning', exist_ok=True)
+    name = f"{args.dataset}_{args.model.replace(' ', '_')}"
+    json.dump(result, open(f'results/tuning/{name}.json', 'w'), indent=1)
+    print(name, 'validation R2 %.4f' % result['val_r2_mean'], result['config'],
+          '%.1f min' % (sum(result['seconds'].values()) / 60), flush=True)

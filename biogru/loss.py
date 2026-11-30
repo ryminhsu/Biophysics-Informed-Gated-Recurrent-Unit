@@ -37,17 +37,17 @@ def biophysics_loss(y_pred, y, X, bp, latent, paddocks, alpha):
 
     # growth
     LAI = fclai(p['SLA'], AGB, p['percentLAM'])
-    ENV = p['NI'] * fPARi(PARi, p['alpha_PAR']) * fT(TEMP, p['T0'], p['T1'], p['T2']) * p['wr']
+    ENV = p['NI'] * fPARi(PARi, p['alpha_PAR']) * fT(TEMP, p['T0'], p['T1'], p['T2']) * p['W']
     PGRO = PARi * p['RUEmax'] * (1 - torch.exp(-0.6 * LAI)) * 10
     GRO = PGRO * fsea(p['maxSEA'], minSEA, SumT, p['ST2'], p['ST1']) * ENV
 
     # senescence: ageing above T0, frost loss below 0, none in between
-    base = (1 - p['gammaGV']) * p['K_DV'] * AGB
-    SEN = torch.where(TEMP > p['T0'], base * TEMP * p['age'],
+    base = (1 - p['gamma']) * p['K'] * AGB
+    SEN = torch.where(TEMP > p['T0'], base * TEMP * p['AGE'],
                       torch.where(TEMP < 0, base * torch.abs(TEMP), torch.zeros_like(TEMP)))
 
     # mean daily net growth over the window, projected over the next interval from the last observation
-    y_biop = AGB[:, -1] + (GRO - SEN).mean(-1) * DT * p['gt'].squeeze(1)
+    y_biop = AGB[:, -1] + (GRO - SEN).mean(-1) * DT * p['beta'].squeeze(1)
     y_biop = minmax_scale(y_biop, lo[:, 0, 0], hi[:, 0, 0]).view(-1, 1)
 
     mse = nn.MSELoss()

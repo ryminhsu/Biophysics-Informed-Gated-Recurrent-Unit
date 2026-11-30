@@ -1,4 +1,4 @@
-"""Green vegetative (GV) compartment of ModVege (Jouven et al., 2006), written for batched tensors."""
+"""Green vegetative (GV) compartment of Modvege (Jouven et al., 2006), written for batched tensors."""
 import torch
 
 

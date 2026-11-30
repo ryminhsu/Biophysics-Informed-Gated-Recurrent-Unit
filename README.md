@@ -1,10 +1,10 @@
 # Bio-GRU
 
-Code for "Biophysics-Informed Neural Network for Learning Short-Term Dynamics of Pasture Aboveground
+Code and data for "Biophysics-Informed Neural Network for Learning Short-Term Dynamics of Pasture Aboveground
 Biomass Under Climatic Drivers".
 
 Bio-GRU forecasts green pasture biomass 15 days ahead for each paddock. A two-layer GRU is trained with a
-loss that adds the growth and senescence equations of the green vegetative compartment of ModVege
+loss that adds the growth and senescence equations of the green vegetative compartment of Modvege
 (Jouven et al., 2006). The parameters of these equations are stored per paddock in a trainable look-up
 table and estimated by backpropagation together with the network. At forecast time only the GRU is used.
 
@@ -16,30 +16,61 @@ table and estimated by backpropagation together with the network. At forecast ti
 
 ## Layout
 
-    biogru/modvege.py      ModVege equations (LAI, light, temperature and seasonal factors)
+    biogru/modvege.py      Modvege equations (LAI, light, temperature and seasonal factors)
     biogru/models.py       Bio-GRU, GRU, bounds of the look-up table parameters
     biogru/loss.py         the loss above
     biogru/data.py         loading, paddock-wise scaling, windows
     biogru/train.py        training loop, metrics
     biogru/baselines.py    GC-LSTM, RNN-TCN, 1D-CNN, BI-LSTM
     biogru/experiment.py   repeated runs of one model on one dataset
-    configs.py             periods and settings of D1, D2, D3
+    configs.py             periods and selected settings of D1, D2, D3
+    search_spaces.json     search space of every tuned model
+    tune.py                hyperparameter selection on the validation year
     run_comparison.py      Bio-GRU against the baselines
     run_ablation.py        ablation of Bio-GRU components
     run_sensitivity.py     sensitivity to hyperparameters and to the look-up table starting values
+    run_scalability.py     tuning time for 15 to 94 paddocks
     run_holdout.py         forecasts for paddocks left out of training (grouped k-fold over farms)
-    tune.py                Optuna search on the validation period
+    run_arimax.py          ARIMA and ARIMAX, one model per paddock
+    results.ipynb          all result tables and figures, read from results/
+    data/                  paddock data (see data/README.md)
+    results/               output of the scripts; results/tuning/ holds every trial of every search
+
+## Notation
+
+Names in the code follow the paper. Look-up table parameters are named by the subscript of $\theta$.
+
+| Paper | Code | Meaning |
+|---|---|---|
+| $\theta_{\mathrm{NI}}$ | `NI` | nitrogen nutrition index |
+| $\theta_{\mathrm{RUE_{max}}}$ | `RUEmax` | maximum radiation use efficiency |
+| $\theta_{\mathrm{SLA}}$ | `SLA` | specific leaf area |
+| $\theta_{\\%\mathrm{LAM}}$ | `percentLAM` | percentage of laminae |
+| $\theta_{\alpha_{\mathrm{PAR}}}$ | `alpha_PAR` | light interception coefficient |
+| $\theta_{T_0}$, $\theta_{T_1}$, $\theta_{T_2}$ | `T0`, `T1`, `T2` | threshold temperatures |
+| $\theta_{\mathrm{ST_1}}$, $\theta_{\mathrm{ST_2}}$ | `ST1`, `ST2` | thermal time thresholds of the seasonal effect |
+| $\theta_{\mathrm{maxSEA}}$, $\theta_{\mathrm{minSEA}}$ | `maxSEA`, `minSEA` | seasonal effect bounds; `minSEA = 2 - maxSEA` |
+| $\theta_{K}$ | `K` | basic senescence rate |
+| $\theta_{\gamma}$ | `gamma` | respiration loss fraction during senescence |
+| $\theta_{W}$ | `W` | scalar in place of $f(W)$ |
+| $\theta_{\mathrm{AGE}}$ | `AGE` | scalar in place of $f(\mathrm{AGE})$ |
+| $\beta$ | `beta` | growth modifier |
+| $\alpha$ | `alpha` | weight of `L_match` |
+| $\eta$ | `eta` | learning rate of the network |
+| $\eta_{\mathrm{bio}}$ | `eta_bio` | learning rate of the look-up table |
+| $W$ (window length) | `lookback` | number of 15-day steps in the input window |
 
 ## Setup
 
     pip install -r requirements.txt
 
-Tested with Python 3.12, PyTorch 2.11, scikit-learn 1.8.0 and XGBoost 3.0.3 on macOS (CPU).
+Tested with Python 3.12, PyTorch 2.11, scikit-learn 1.8.0, XGBoost 3.0.3, Optuna 4.8.0 and statsmodels 0.15.0
+on macOS (CPU).
 
 ## Data
 
-The paddock data are not part of this repository; `data/README.md` lists the files and columns the code
-expects. Three datasets share the same 94 paddocks and differ in their periods:
+`data/` holds the records of the 94 paddocks (anonymised paddock and farm identifiers, no coordinates).
+Three datasets share the paddocks and differ in their periods:
 
 | Dataset | Train | Validation | Test |
 |---|---|---|---|
@@ -47,16 +78,32 @@ expects. Three datasets share the same 94 paddocks and differ in their periods:
 | D2 | 2018-2021 | 2022 | 2023 |
 | D3 | 2018-2022 | 2023 | 2024 |
 
+## Hyperparameter selection
+
+`tune.py` applies one rule to Bio-GRU and to every tuned baseline, using the validation year only:
+
+1. 120 Optuna (TPE, seed 42) trials; each trial trains one run (seed 42) and is scored by validation R².
+2. The five best settings are re-run with seeds 42-51 and the setting with the highest mean validation R²
+   is selected. These ten runs are the model that is reported.
+
+The window length and the learning rate are fixed per dataset for all models. `results/tuning/` keeps every
+trial, the five candidates and the selected setting of each search; `configs.py` holds the selected settings.
+GC-LSTM and Bio-GRU-C use the settings of the original submission.
+
+    python tune.py --dataset D3 --model "Bio-GRU"
+
 ## Running
 
     python run_comparison.py --dataset D3
     python run_ablation.py --dataset D3
     python run_sensitivity.py --dataset D3
+    python run_scalability.py
     python run_holdout.py --dataset D3 --scaling paddock
-    python tune.py --dataset D3
+    python run_arimax.py --dataset D3
 
-Each script writes a CSV to `results/`. Every model is trained 10 times; run k uses seed 42 + k for all
-models, so runs are paired across models. Scalers are fitted on the training period, the weights with the
-lowest validation loss are kept, and the test period is scored once after training.
+Each script writes a CSV to `results/`; `results.ipynb` shows them in the order of the paper. Every model is
+trained 10 times and tables give the mean ± SD over the runs. Run k uses seed 42 + k for all models, so
+runs are paired across models. Scalers are fitted on the training period, the weights of the epoch with
+the lowest validation loss are kept, and the test year is scored once after training.
 
-The ModVege baseline is calibrated separately and is not included in these scripts.
+The Modvege baseline is calibrated separately and is not included in these scripts.

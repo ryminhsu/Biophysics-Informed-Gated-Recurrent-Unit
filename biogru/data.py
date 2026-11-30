@@ -8,9 +8,11 @@ LABEL = ['GREEN']
 DAILY = ['DAILY_RAIN', 'MAX_TEMP', 'MIN_TEMP', 'RADIATION', 'ET_TALL_CROP', 'RH_TMAX', 'RH_TMIN']
 AVG15 = ['15D_AVG_DAILY_RAIN', '15D_AVG_MAX_TEMP', '15D_AVG_MIN_TEMP', '15D_AVG_RADIATION',
          '15D_AVG_ET_TALL_CROP', '15D_AVG_RH_TMAX', '15D_AVG_RH_TMIN']
-MODVEGE_VARS = ['GRO', 'PGRO', 'SEN', 'GV_AGE', 'ENV']   # simulated by the calibrated ModVege, inputs of GC-LSTM
-MODVEGE_PARAMS = ['RUEmax', 'alpha_PAR', 'T0', 'T1', 'T2', 'SLA', 'K_DV', 'gammaGV', 'percentLAM',
-                  'ST1', 'ST2', 'minSEA', 'maxSEA', 'NI', 'WHC', 'WR']
+MODVEGE_VARS = ['GRO', 'PGRO', 'SEN', 'GV_AGE', 'ENV']   # simulated by the calibrated Modvege, inputs of GC-LSTM
+# calibrated Modvege parameters: column in the file -> name in the look-up table
+MODVEGE_PARAMS = {'RUEmax': 'RUEmax', 'alpha_PAR': 'alpha_PAR', 'T0': 'T0', 'T1': 'T1', 'T2': 'T2', 'SLA': 'SLA',
+                  'K_DV': 'K', 'gammaGV': 'gamma', 'percentLAM': 'percentLAM', 'ST1': 'ST1', 'ST2': 'ST2',
+                  'maxSEA': 'maxSEA', 'NI': 'NI'}
 PAR_FRACTION = 0.45   # share of solar radiation that is photosynthetically active
 
 
@@ -24,8 +26,8 @@ def read_tables(data_dir, files):
 def load_data(obs, calib, sim, year, n_paddocks=None, par_conversion=True):
     """Merge the tables for one dataset.
 
-    obs: 15-day records per paddock (GREEN, climate, SumT); calib: ModVege parameters calibrated per paddock
-    for the dataset whose test year is `year`; sim: ModVege variables per paddock and date.
+    obs: 15-day records per paddock (GREEN, climate, SumT); calib: Modvege parameters calibrated per paddock
+    for the dataset whose test year is `year`; sim: Modvege variables per paddock and date.
     Returns the merged frame, the calibrated parameters per paddock and the number of paddocks.
     """
     obs = obs[obs['OBSERVATION_DATE'].dt.year >= 2018].reset_index(drop=True)
@@ -45,8 +47,8 @@ def load_data(obs, calib, sim, year, n_paddocks=None, par_conversion=True):
         df['RADIATION'] *= PAR_FRACTION
         df['15D_AVG_RADIATION'] *= PAR_FRACTION
 
-    calibrated = df[['PADDOCK_ID_ENCODED'] + MODVEGE_PARAMS].groupby('PADDOCK_ID_ENCODED').first().sort_index()
-    calibrated = {c: calibrated[c].values.astype(np.float32) for c in MODVEGE_PARAMS}
+    calibrated = df[['PADDOCK_ID_ENCODED'] + list(MODVEGE_PARAMS)].groupby('PADDOCK_ID_ENCODED').first().sort_index()
+    calibrated = {name: calibrated[c].values.astype(np.float32) for c, name in MODVEGE_PARAMS.items()}
 
     cols = LABEL + DAILY + AVG15 + MODVEGE_VARS + ['OBSERVATION_DATE', 'PADDOCK_ID', 'PADDOCK_ID_ENCODED', 'SumT']
     return df[cols].copy(), calibrated, n

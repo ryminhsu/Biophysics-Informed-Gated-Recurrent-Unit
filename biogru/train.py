@@ -41,20 +41,20 @@ def _epoch(model, loader, paddocks, alpha, optimizer=None):
     return total / len(loader)
 
 
-def fit(model, train_data, val_data, paddocks, epochs, batch_size, lr, lr_bio=0.0, alpha=0.0):
+def fit(model, train_data, val_data, paddocks, epochs, batch_size, eta, eta_bio=0.0, alpha=0.0):
     """Train for a fixed number of epochs and restore the weights with the lowest validation loss.
 
-    Bio-GRU uses two learning rates: lr for the network and lr_bio for the look-up table.
+    Bio-GRU uses two learning rates: eta for the network and eta_bio for the look-up table.
     Batches are not shuffled.
     """
     if isinstance(model, BioGRU):
         network = [p for n, p in model.named_parameters() if not n.startswith('lookup.')]
         optimizer = torch.optim.AdamW([
-            {'params': network, 'lr': lr, 'weight_decay': 0.0},
-            {'params': list(model.lookup.parameters()), 'lr': lr_bio, 'weight_decay': 0.0},
+            {'params': network, 'lr': eta, 'weight_decay': 0.0},
+            {'params': list(model.lookup.parameters()), 'lr': eta_bio, 'weight_decay': 0.0},
         ])
     else:
-        optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=eta, weight_decay=0.0)
 
     train_loader = DataLoader(TensorDataset(*train_data), batch_size=batch_size, shuffle=False)
     val_loader = DataLoader(TensorDataset(*val_data), batch_size=batch_size, shuffle=False)

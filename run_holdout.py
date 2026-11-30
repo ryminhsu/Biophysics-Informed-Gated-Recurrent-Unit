@@ -2,7 +2,7 @@
 
 The periods of the dataset are kept: a model is trained and validated on the training paddocks and
 forecasts the test year of the held-out paddocks. Settings are those of the main experiment (no re-tuning).
-GC-LSTM and Bio-GRU-C are not run because they need a ModVege calibration of every paddock.
+GC-LSTM and Bio-GRU-C are not run because they need a Modvege calibration of every paddock.
 """
 import argparse
 

@@ -1,0 +1,170 @@
+{
+ "D1": {
+  "Bio-GRU": {
+   "hidden_size": ["int", 12, 32, 2],
+   "dropout": ["float", 0.08, 0.12, 0.01],
+   "eta_bio": ["float", 0.003, 0.029, 0.001],
+   "NI": ["float", 0.36, 1.19, 0.01],
+   "AGE": ["float", 1.1, 2.9, 0.1],
+   "W": ["float", 0.1, 0.9, 0.1],
+   "beta": ["float", 0.6, 1.4, 0.1],
+   "K": ["float", 0.0011, 0.0039, 0.0001],
+   "alpha": ["float", 0.3, 1.0, 0.01]
+  },
+  "BI-LSTM": {
+   "hidden_size_1": ["int", 8, 48, 4],
+   "dropout_rate": ["float", 0.05, 0.2, 0.01]
+  },
+  "1D-CNN": {
+   "out_channels_1": ["int", 8, 24, 2],
+   "out_channels_2": ["int", 16, 48, 4],
+   "out_channels_3": ["int", 32, 80, 4],
+   "kernel_size": ["cat", [1, 2]],
+   "fc_hidden_size": ["int", 16, 32, 2],
+   "dropout_rate": ["float", 0.05, 0.2, 0.05]
+  },
+  "RNN-TCN": {
+   "lstm_hidden": ["int", 12, 32, 4],
+   "tcn_width": ["int", 12, 44, 4],
+   "kernel_size": ["cat", [1, 2]],
+   "fc_hidden": ["int", 4, 32, 4],
+   "dropout": ["float", 0.05, 0.2, 0.01]
+  },
+  "XGBoost": {
+   "n_estimators": ["int", 200, 1400, 100],
+   "learning_rate": ["log", 0.005, 0.2],
+   "max_depth": ["int", 3, 8, 1],
+   "subsample": ["float", 0.5, 1.0, 0.1],
+   "colsample_bytree": ["float", 0.5, 1.0, 0.1],
+   "reg_alpha": ["log", 0.001, 10.0],
+   "reg_lambda": ["float", 1.0, 50.0, 2.0]
+  },
+  "Random Forest": {
+   "n_estimators": ["int", 100, 800, 50],
+   "max_depth": ["int", 5, 15, 1],
+   "min_samples_split": ["int", 2, 15, 1],
+   "min_samples_leaf": ["int", 1, 8, 1],
+   "max_features": ["cat", ["sqrt", "log2"]]
+  },
+  "Bootstrapped Bagging": {
+   "base_max_depth": ["int", 4, 15, 1],
+   "base_min_samples_split": ["int", 4, 15, 1],
+   "base_min_samples_leaf": ["int", 2, 8, 1],
+   "n_estimators": ["int", 50, 450, 50],
+   "max_samples": ["float", 0.5, 0.9, 0.05],
+   "max_features": ["float", 0.5, 1.0, 0.05]
+  }
+ },
+ "D2": {
+  "Bio-GRU": {
+   "hidden_size": ["int", 12, 32, 2],
+   "dropout": ["float", 0.08, 0.12, 0.01],
+   "eta_bio": ["float", 0.003, 0.02, 0.001],
+   "NI": ["float", 0.36, 1.19, 0.01],
+   "AGE": ["float", 1.1, 2.9, 0.1],
+   "W": ["float", 0.1, 0.9, 0.1],
+   "beta": ["float", 0.6, 1.4, 0.1],
+   "K": ["float", 0.0011, 0.0039, 0.0001],
+   "alpha": ["float", 0.3, 1.0, 0.01]
+  },
+  "BI-LSTM": {
+   "hidden_size_1": ["int", 8, 48, 4],
+   "dropout_rate": ["float", 0.05, 0.2, 0.01]
+  },
+  "1D-CNN": {
+   "out_channels_1": ["int", 8, 24, 2],
+   "out_channels_2": ["int", 16, 48, 4],
+   "out_channels_3": ["int", 32, 80, 4],
+   "kernel_size": ["cat", [1, 2]],
+   "fc_hidden_size": ["int", 16, 32, 2],
+   "dropout_rate": ["float", 0.05, 0.2, 0.05]
+  },
+  "RNN-TCN": {
+   "lstm_hidden": ["int", 12, 32, 4],
+   "tcn_width": ["int", 12, 32, 4],
+   "kernel_size": ["cat", [2, 3]],
+   "fc_hidden": ["int", 12, 32, 4],
+   "dropout": ["float", 0.05, 0.28, 0.01]
+  },
+  "XGBoost": {
+   "n_estimators": ["int", 100, 1000, 100],
+   "learning_rate": ["log", 0.005, 0.2],
+   "max_depth": ["int", 1, 8, 1],
+   "subsample": ["float", 0.5, 1.0, 0.1],
+   "colsample_bytree": ["float", 0.5, 1.0, 0.1],
+   "reg_alpha": ["log", 0.001, 10.0],
+   "reg_lambda": ["float", 1.0, 50.0, 2.0]
+  },
+  "Random Forest": {
+   "n_estimators": ["int", 100, 800, 50],
+   "max_depth": ["int", 5, 20, 1],
+   "min_samples_split": ["int", 4, 15, 1],
+   "min_samples_leaf": ["int", 2, 8, 1],
+   "max_features": ["cat", ["sqrt", "log2"]]
+  },
+  "Bootstrapped Bagging": {
+   "base_max_depth": ["int", 4, 15, 1],
+   "base_min_samples_split": ["int", 4, 15, 1],
+   "base_min_samples_leaf": ["int", 2, 11, 1],
+   "n_estimators": ["int", 50, 300, 50],
+   "max_samples": ["float", 0.5, 0.9, 0.05],
+   "max_features": ["float", 0.5, 1.0, 0.05]
+  }
+ },
+ "D3": {
+  "Bio-GRU": {
+   "hidden_size": ["int", 12, 42, 2],
+   "dropout": ["float", 0.08, 0.12, 0.01],
+   "eta_bio": ["float", 0.003, 0.02, 0.001],
+   "NI": ["float", 0.36, 1.19, 0.01],
+   "AGE": ["float", 1.1, 2.9, 0.1],
+   "W": ["float", 0.1, 0.9, 0.1],
+   "beta": ["float", 0.6, 1.4, 0.1],
+   "K": ["float", 0.0011, 0.0039, 0.0001],
+   "alpha": ["float", 0.3, 1.0, 0.01]
+  },
+  "BI-LSTM": {
+   "hidden_size_1": ["int", 8, 48, 4],
+   "dropout_rate": ["float", 0.05, 0.2, 0.01]
+  },
+  "1D-CNN": {
+   "out_channels_1": ["int", 8, 24, 2],
+   "out_channels_2": ["int", 16, 48, 4],
+   "out_channels_3": ["int", 32, 64, 4],
+   "kernel_size": ["cat", [1, 2]],
+   "fc_hidden_size": ["int", 16, 32, 2],
+   "dropout_rate": ["float", 0.05, 0.2, 0.05]
+  },
+  "RNN-TCN": {
+   "lstm_hidden": ["int", 12, 32, 4],
+   "tcn_width": ["int", 12, 32, 4],
+   "kernel_size": ["cat", [2, 3]],
+   "fc_hidden": ["int", 12, 32, 4],
+   "dropout": ["float", 0.05, 0.2, 0.01]
+  },
+  "XGBoost": {
+   "n_estimators": ["int", 200, 1400, 100],
+   "learning_rate": ["log", 0.005, 0.2],
+   "max_depth": ["int", 1, 8, 1],
+   "subsample": ["float", 0.5, 1.0, 0.1],
+   "colsample_bytree": ["float", 0.5, 1.0, 0.1],
+   "reg_alpha": ["log", 0.001, 10.0],
+   "reg_lambda": ["float", 1.0, 50.0, 2.0]
+  },
+  "Random Forest": {
+   "n_estimators": ["int", 100, 800, 50],
+   "max_depth": ["int", 5, 20, 1],
+   "min_samples_split": ["int", 4, 15, 1],
+   "min_samples_leaf": ["int", 1, 8, 1],
+   "max_features": ["cat", ["sqrt", "log2"]]
+  },
+  "Bootstrapped Bagging": {
+   "base_max_depth": ["int", 4, 15, 1],
+   "base_min_samples_split": ["int", 4, 15, 1],
+   "base_min_samples_leaf": ["int", 2, 8, 1],
+   "n_estimators": ["int", 50, 300, 50],
+   "max_samples": ["float", 0.5, 0.9, 0.05],
+   "max_features": ["float", 0.5, 1.0, 0.05]
+  }
+ }
+}

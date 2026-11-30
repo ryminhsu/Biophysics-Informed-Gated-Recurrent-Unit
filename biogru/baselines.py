@@ -38,7 +38,7 @@ class BiLSTM(nn.Module):
         return y, None
 
 
-# GC-LSTM (Xu et al., 2025): one LSTM for climate, one for ModVege variables, mixed by a learned weight.
+# GC-LSTM (Xu et al., 2025): one LSTM for climate, one for Modvege variables, mixed by a learned weight.
 def logit(p, eps=1e-6):
     return math.log(p / (1 - p))
 
