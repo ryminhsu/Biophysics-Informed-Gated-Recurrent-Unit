@@ -1,0 +1,59 @@
+Group,Parameter,Value,R2,SD,Delta R2,Impact (%)
+base,-,-,0.701,0.005,0.000,0.0
+hyperparameter,lookback,2,0.681,0.006,-0.020,-2.9
+hyperparameter,lookback,4,0.701,0.005,0.000,0.0
+hyperparameter,lookback,6,0.695,0.007,-0.006,-0.8
+hyperparameter,lookback,8,0.695,0.006,-0.006,-0.9
+hyperparameter,lookback,10,0.686,0.006,-0.015,-2.1
+hyperparameter,lookback,12,0.687,0.005,-0.014,-2.0
+hyperparameter,alpha,0.1,0.668,0.013,-0.033,-4.7
+hyperparameter,alpha,0.3,0.694,0.006,-0.007,-1.0
+hyperparameter,alpha,0.5,0.701,0.005,0.000,0.0
+hyperparameter,alpha,0.6,0.702,0.005,0.001,0.1
+hyperparameter,alpha,0.7,0.701,0.006,0.000,0.0
+hyperparameter,alpha,0.9,0.698,0.006,-0.003,-0.4
+hyperparameter,alpha,1.0,0.696,0.006,-0.005,-0.7
+hyperparameter,eta_bio,0.003,0.640,0.008,-0.061,-8.8
+hyperparameter,eta_bio,0.005,0.689,0.005,-0.012,-1.7
+hyperparameter,eta_bio,0.01,0.695,0.006,-0.006,-0.9
+hyperparameter,eta_bio,0.012,0.680,0.008,-0.021,-3.0
+hyperparameter,eta_bio,0.015,0.679,0.012,-0.022,-3.1
+hyperparameter,eta_bio,0.02,0.678,0.007,-0.023,-3.2
+hyperparameter,eta,0.002,0.700,0.006,-0.001,-0.2
+hyperparameter,eta,0.004,0.702,0.004,0.001,0.2
+hyperparameter,eta,0.006,0.701,0.005,0.000,0.0
+hyperparameter,eta,0.008,0.701,0.005,-0.000,-0.1
+hyperparameter,eta,0.01,0.699,0.006,-0.002,-0.3
+hyperparameter,eta,0.015,0.701,0.004,-0.000,-0.0
+look-up table,RUEmax,2.4,0.704,0.004,0.003,0.4
+look-up table,RUEmax,3.375,0.699,0.005,-0.002,-0.2
+look-up table,alpha_PAR,0.036,0.700,0.005,-0.001,-0.1
+look-up table,alpha_PAR,0.054,0.703,0.004,0.002,0.2
+look-up table,T0,3.2,0.701,0.005,-0.000,-0.0
+look-up table,T0,4.8,0.701,0.005,0.000,0.0
+look-up table,T1,8.35,0.701,0.005,-0.000,-0.0
+look-up table,T1,12.0,0.702,0.005,0.001,0.1
+look-up table,T2,18.5,0.702,0.004,0.001,0.2
+look-up table,T2,24.0,0.700,0.005,-0.001,-0.1
+look-up table,SLA,0.02,0.702,0.004,0.001,0.2
+look-up table,SLA,0.03,0.700,0.005,-0.001,-0.1
+look-up table,K,0.00264,0.685,0.007,-0.016,-2.2
+look-up table,K,0.0039,0.703,0.004,0.002,0.4
+look-up table,gamma,0.32,0.706,0.004,0.005,0.7
+look-up table,gamma,0.48,0.694,0.006,-0.007,-1.1
+look-up table,percentLAM,0.59,0.702,0.004,0.001,0.1
+look-up table,percentLAM,0.77,0.701,0.005,-0.000,-0.1
+look-up table,ST1,620.0,0.701,0.005,0.000,0.0
+look-up table,ST1,840.0,0.701,0.005,0.000,0.0
+look-up table,ST2,1232.5,0.701,0.005,0.000,0.0
+look-up table,ST2,1620.0,0.701,0.005,0.000,0.0
+look-up table,maxSEA,1.04,0.696,0.005,-0.005,-0.8
+look-up table,maxSEA,1.475,0.703,0.005,0.002,0.2
+look-up table,NI,0.384,0.705,0.004,0.004,0.6
+look-up table,NI,0.576,0.693,0.006,-0.008,-1.2
+look-up table,AGE,2.16,0.685,0.007,-0.016,-2.3
+look-up table,AGE,2.9,0.706,0.004,0.005,0.7
+look-up table,W,0.4,0.704,0.004,0.003,0.4
+look-up table,W,0.6,0.698,0.005,-0.003,-0.5
+look-up table,beta,0.6,0.698,0.005,-0.003,-0.4
+look-up table,beta,0.84,0.704,0.005,0.003,0.4

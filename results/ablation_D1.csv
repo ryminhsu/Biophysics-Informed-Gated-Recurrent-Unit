@@ -1,0 +1,7 @@
+Variant,R2,Delta R2,Contribution (%)
+Bio-GRU (complete),0.657 ± 0.007,0.000,0.00
+w/o biophysical constraints (GRU only),0.623 ± 0.012,0.034,5.18
+paddock-wise scaling -> global scaling,0.654 ± 0.017,0.003,0.46
+w/o radiation conversion,0.633 ± 0.006,0.024,3.65
+w/o 15-day climate aggregation,0.644 ± 0.007,0.013,1.98
+look-up table started from Modvege calibration (Bio-GRU-C),0.659 ± 0.005,-0.002,-0.30
