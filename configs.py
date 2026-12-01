@@ -9,6 +9,7 @@ FILES = {
     'observations': 'observations.csv',
     'modvege_params': 'modvege_parameters.csv',
     'modvege_vars': 'modvege_variables.csv',
+    'modvege_agb': 'modvege_agb.csv',
     'farms': 'paddock_farm.csv',   # PADDOCK_ID, FARM_ID; only needed by run_holdout.py
 }
 

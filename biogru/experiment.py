@@ -10,9 +10,9 @@ from xgboost import XGBRegressor
 
 import configs
 from .baselines import GC_LSTM, RNN_TCN, BiLSTM, MultiChannelClimateCNN
-from .data import AVG15, MODVEGE_VARS, create_datasets, get_eval_data, load_data, read_tables
+from .data import (AVG15, MODVEGE_VARS, create_datasets, date_mask, get_eval_data, load_data, minmax_inverse,
+                   read_tables)
 from .models import GRU, BioGRU
-from .data import minmax_inverse
 from .train import evaluate, fit, metrics, predict, set_seed
 
 DEEP = ('Bio-GRU', 'Bio-GRU-C', 'GRU', 'GC-LSTM', 'RNN-TCN', '1D-CNN', 'BI-LSTM')
@@ -76,17 +76,57 @@ def run(name, cfg, runs=None, split='test', scaling='paddock', par_conversion=Tr
 
     scores = []
     for k in range(runs or configs.RUNS):
-        set_seed(42 + k)
-        train, val, _, paddocks = create_datasets(df, lookback, cfg['train'], cfg['val'], cfg['test'],
-                                                  extra=extra, scaling=scaling, sequence=name in DEEP)
-        model = build(name, cfg, train[0].size(-1), n_paddocks, calibrated)
-        if name in DEEP:
-            fit(model, train, val, paddocks, configs.EPOCHS, configs.BATCH_SIZE, eta, eta_bio, alpha)
-        else:
-            model.fit(train[0].numpy(), train[1].numpy())
+        model, paddocks = train_one(name, cfg, df, calibrated, n_paddocks, 42 + k, lookback, eta, eta_bio, alpha,
+                                    extra, scaling)
         X, y, label_range, ids = get_eval_data(paddocks, split)
         scores.append(evaluate(model, X, y, label_range, ids))
     return np.array(scores)
+
+
+def train_one(name, cfg, df, calibrated, n_paddocks, seed, lookback, eta, eta_bio, alpha, extra, scaling='paddock'):
+    """One training run; returns the model and the windows of every paddock."""
+    set_seed(seed)
+    train, val, _, paddocks = create_datasets(df, lookback, cfg['train'], cfg['val'], cfg['test'],
+                                              extra=extra, scaling=scaling, sequence=name in DEEP)
+    model = build(name, cfg, train[0].size(-1), n_paddocks, calibrated)
+    if name in DEEP:
+        fit(model, train, val, paddocks, configs.EPOCHS, configs.BATCH_SIZE, eta, eta_bio, alpha)
+    else:
+        model.fit(train[0].numpy(), train[1].numpy())
+    return model, paddocks
+
+
+def forecasts(name, cfg, seed=42):
+    """Forecasts of one run (kg DM/ha) for every paddock and target date of the three periods."""
+    df, calibrated, n_paddocks = load_data(*tables(), cfg['test'][0][0], configs.N_PADDOCKS)
+    extra = AVG15 + (MODVEGE_VARS if name == 'GC-LSTM' else [])
+    b = cfg['biogru']
+    model, paddocks = train_one(name, cfg, df, calibrated, n_paddocks, seed, cfg['lookback'], cfg['eta'],
+                                b['eta_bio'], b['alpha'], extra)
+    ids = df.groupby('PADDOCK_ID_ENCODED')['PADDOCK_ID'].first()
+    parts = []
+    for period in ('train', 'val', 'test'):
+        X, y, label_range, pid = get_eval_data(paddocks, period)
+        parts.append(pd.DataFrame({
+            'PADDOCK_ID': ids.loc[pid.numpy()].values,
+            'OBSERVATION_DATE': np.concatenate([d[period]['date'].values for d in paddocks.values()]),
+            'Period': period,
+            'Observed': minmax_inverse(np.asarray(y).reshape(-1, 1), *label_range).ravel(),
+            name: predict(model, X, label_range, pid).ravel()}))
+    return pd.concat(parts, ignore_index=True)
+
+
+def modvege_agb(cfg):
+    """Stored Modvege simulation for the dataset (parameters calibrated per paddock on its training period)."""
+    sim = pd.read_csv(f"{configs.DATA_DIR}/{configs.FILES['modvege_agb']}", parse_dates=['OBSERVATION_DATE'])
+    return sim[['PADDOCK_ID', 'OBSERVATION_DATE', cfg['name']]].rename(columns={cfg['name']: 'Modvege'}).dropna()
+
+
+def modvege_scores(cfg, period='test'):
+    """R2, RMSE, MAE and SMAPE of the stored Modvege simulation in one period."""
+    d = tables()[0][['PADDOCK_ID', 'OBSERVATION_DATE', 'GREEN']].merge(modvege_agb(cfg))
+    d = d[date_mask(d['OBSERVATION_DATE'], *cfg[period])]
+    return metrics(d['GREEN'].values, d['Modvege'].values)
 
 
 def paddock_folds(df, n_folds=5):

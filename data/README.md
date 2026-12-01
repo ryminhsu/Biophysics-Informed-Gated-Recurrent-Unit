@@ -23,6 +23,10 @@ The other columns are not used by the code.
 **`modvege_variables.csv`**: `GRO`, `PGRO`, `SEN`, `GV_AGE`, `ENV` per paddock and observation date,
 simulated with the calibrated Modvege. Inputs of GC-LSTM.
 
+**`modvege_agb.csv`**: AGB simulated by Modvege per paddock and observation date; columns `D1`, `D2`, `D3` hold the
+simulation with the parameters calibrated on the training period of that dataset (empty after its test year).
+The Modvege row of the comparison tables and the Modvege curves are computed from this file.
+
 **`paddock_farm.csv`**: `PADDOCK_ID`, `FARM_ID`. Used by `run_holdout.py`, which keeps the paddocks of one
 farm in the same fold.
 

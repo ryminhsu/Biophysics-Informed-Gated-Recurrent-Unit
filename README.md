@@ -26,13 +26,15 @@ table and estimated by backpropagation together with the network. At forecast ti
     configs.py             periods and selected settings of D1, D2, D3
     search_spaces.json     search space of every tuned model
     tune.py                hyperparameter selection on the validation year
-    run_comparison.py      Bio-GRU against the baselines
-    run_ablation.py        ablation of Bio-GRU components
-    run_sensitivity.py     sensitivity to hyperparameters and to the look-up table starting values
-    run_scalability.py     tuning time for 15 to 94 paddocks
+    run_comparison.py      Bio-GRU against the baselines (Tables 4-6)
+    run_forecasts.py       forecasts for the temporal curves (Figures 3-5)
+    run_ablation.py        ablation of Bio-GRU components (Tables 7-9)
+    run_sensitivity.py     sensitivity to hyperparameters and to the look-up table starting values (Figure 6,
+                           Appendix B)
+    run_scalability.py     tuning time for 15 to 94 paddocks (Figure 7)
     run_holdout.py         forecasts for paddocks left out of training (grouped k-fold over farms)
     run_arimax.py          ARIMA and ARIMAX, one model per paddock
-    results.ipynb          all result tables and figures, read from results/
+    results.ipynb          tables and figures of the paper in their order, then other results; read from results/
     data/                  paddock data (see data/README.md)
     results/               output of the scripts; results/tuning/ holds every trial of every search
 
@@ -96,15 +98,16 @@ from the per-paddock Modvege calibration; all other settings are those of Bio-GR
 ## Running
 
     python run_comparison.py --dataset D3
+    python run_forecasts.py --dataset D3
     python run_ablation.py --dataset D3
     python run_sensitivity.py --dataset D3
     python run_scalability.py
     python run_holdout.py --dataset D3 --scaling paddock
     python run_arimax.py --dataset D3
 
-Each script writes a CSV to `results/`; `results.ipynb` shows them in the order of the paper. Every model is
+Each script writes a CSV to `results/`; `results.ipynb` shows them table by table and figure by figure, in the order of the paper. Every model is
 trained 10 times and tables give the mean ± SD over the runs. Run k uses seed 42 + k for all models, so
 runs are paired across models. Scalers are fitted on the training period, the weights of the epoch with
 the lowest validation loss are kept, and the test year is scored once after training.
 
-The Modvege baseline is calibrated separately and is not included in these scripts.
+The Modvege calibration is not part of these scripts; the AGB it simulates is in `data/modvege_agb.csv`.

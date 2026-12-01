@@ -6,7 +6,7 @@ import pandas as pd
 from scipy.stats import ttest_rel
 
 import configs
-from biogru.experiment import run, summary
+from biogru.experiment import modvege_scores, run, summary
 
 BASELINES = ['GC-LSTM', 'RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost',
              'Bootstrapped Bagging']
@@ -31,6 +31,11 @@ for name in ['Bio-GRU'] + args.models:
     runs += [{'Model': name, 'Seed': 42 + k, 'R2': r[0], 'RMSE': r[1], 'MAE': r[2], 'SMAPE': r[3]}
              for k, r in enumerate(scores)]
     print(row, flush=True)
+
+# Modvege is deterministic: one simulation per paddock with the parameters calibrated on the training period
+rows.append({'Model': 'Modvege', **{m: f'{v:.3f}' for m, v in zip(['R2', 'RMSE', 'MAE', 'SMAPE'], modvege_scores(cfg))},
+             'p (R2)': '-'})
+print(rows[-1], flush=True)
 
 pd.DataFrame(rows).to_csv(f'results/comparison_{args.dataset}.csv', index=False)
 pd.DataFrame(runs).round(4).to_csv(f'results/comparison_{args.dataset}_runs.csv', index=False)
