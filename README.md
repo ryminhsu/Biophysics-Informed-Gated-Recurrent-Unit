@@ -34,6 +34,7 @@ table and estimated by backpropagation together with the network. At forecast ti
     run_scalability.py     tuning time for 15 to 94 paddocks (Figure 7)
     run_holdout.py         forecasts for paddocks left out of training (grouped k-fold over farms)
     run_arimax.py          ARIMA and ARIMAX, one model per paddock
+    plots.py               figures of the paper (temporal curves, sensitivity, scalability)
     results.ipynb          tables and figures of the paper in their order, then other results; read from results/
     data/                  paddock data (see data/README.md)
     results/               output of the scripts; results/tuning/ holds every trial of every search

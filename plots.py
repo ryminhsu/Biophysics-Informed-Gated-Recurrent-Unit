@@ -1,0 +1,188 @@
+"""Figures of the paper, drawn from the files in results/."""
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.metrics import r2_score
+
+import configs
+
+MODEL_STYLES = {
+    'Bio-GRU': {'color': '#2E86C1', 'linewidth': 1.8, 'linestyle': '-', 'alpha': 1.0},
+    'Modvege': {'color': '#EAB308', 'linewidth': 1.6, 'linestyle': '--', 'alpha': 0.95},
+    'GC-LSTM': {'color': '#10B981', 'linewidth': 1.3, 'linestyle': '-', 'alpha': 0.85},
+    'XGBoost': {'color': '#B91C1C', 'linewidth': 1.0, 'linestyle': '-', 'alpha': 0.85},
+    'Linear Regression': {'color': '#B91C1C', 'linewidth': 1.1, 'linestyle': '-', 'alpha': 0.7},
+    'Random Forest': {'color': '#B91C1C', 'linewidth': 1.0, 'linestyle': '-', 'alpha': 0.85},
+    'Bootstrapped Bagging': {'color': '#B91C1C', 'linewidth': 1.0, 'linestyle': '-', 'alpha': 0.85},
+}
+PERIODS = {'train': ('Train', '#F1F5F9', '#475569'), 'val': ('Valid', '#E0F2FE', '#0369A1'),
+           'test': ('Test', '#FEF3C7', '#B45309')}
+PARAM_LABELS = {
+    'lookback': r'$W$', 'alpha': r'$\alpha$', 'eta': r'$\eta$', 'eta_bio': r'$\eta_{\mathrm{bio}}$',
+    'RUEmax': r'$\theta_{\mathrm{RUE}_{\max}}$', 'alpha_PAR': r'$\theta_{\alpha_{\mathrm{PAR}}}$',
+    'T0': r'$\theta_{T_0}$', 'T1': r'$\theta_{T_1}$', 'T2': r'$\theta_{T_2}$', 'SLA': r'$\theta_{\mathrm{SLA}}$',
+    'K': r'$\theta_K$', 'gamma': r'$\theta_{\gamma}$', 'percentLAM': r'$\theta_{\%\mathrm{LAM}}$',
+    'ST1': r'$\theta_{\mathrm{ST}_1}$', 'ST2': r'$\theta_{\mathrm{ST}_2}$',
+    'maxSEA': r'$\theta_{\mathrm{maxSEA}}$ (Coupled $\theta_{\mathrm{minSEA}}$)',
+    'NI': r'$\theta_{\mathrm{NI}}$', 'AGE': r'$\theta_{\mathrm{AGE}}$', 'W': r'$\theta_W$', 'beta': r'$\beta$',
+}
+
+
+def temporal_curves(dataset, dpi=100, save=None):
+    """Figures 3-5: forecasts for the best, median and worst paddock (test R2 of Bio-GRU)."""
+    f = pd.read_csv(f'results/forecasts_{dataset}.csv', parse_dates=['OBSERVATION_DATE'])
+    models = ['Modvege'] + [m for m in f.columns[4:] if m != 'Modvege']
+    cutoff = pd.Timestamp(configs.DATASETS[dataset]['test'][0][0] + 1, 2, 1)
+
+    test = f[f['Period'] == 'test']
+    r2 = test.groupby('PADDOCK_ID')[['Observed', 'Bio-GRU']].apply(lambda g: r2_score(g['Observed'], g['Bio-GRU']))
+    r2 = r2.sort_values()
+    paddocks = [r2.index[-1], (r2 - r2.median()).abs().idxmin(), r2.index[0]]
+    titles = ['(A) Best Performing Paddock', '(B) Median Performing Paddock', '(C) Worst Performing Paddock']
+
+    fig, axes = plt.subplots(3, 1, figsize=(12, 16), dpi=dpi, sharex=False)
+    for ax, pid, title in zip(axes, paddocks, titles):
+        g = f[f['PADDOCK_ID'] == pid].sort_values('OBSERVATION_DATE')
+        t = g[g['Period'] == 'test']
+        ax.plot(g['OBSERVATION_DATE'], g['Observed'], label='Satellite-estimated AGB', color='grey', linestyle='-',
+                alpha=0.7, zorder=2)
+        for m in models:
+            ax.plot(g['OBSERVATION_DATE'], g[m], label=m, zorder=4, **MODEL_STYLES[m])
+
+        for period, (label, fill, text) in PERIODS.items():
+            dates = g.loc[g['Period'] == period, 'OBSERVATION_DATE']
+            start, end = dates.min(), dates.max()
+            ax.axvspan(start, end, color=fill, alpha=0.80, zorder=1)
+            if period != 'test':
+                ax.axvline(x=end, color='#94A3B8', linestyle='--', linewidth=0.5, zorder=3)
+            ax.text(start + (end - start) / 2, 0.92, label, transform=ax.get_xaxis_transform(),
+                    horizontalalignment='center', fontweight='bold', fontsize=11, color=text, zorder=5)
+        ax.set_xlim(g['OBSERVATION_DATE'].min(), cutoff)
+
+        ax.xaxis.set_major_locator(mdates.MonthLocator(interval=2))
+        ax.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
+        ax.tick_params(axis='x', rotation=90, labelsize=10, colors='#4A4A4A')
+        ax.tick_params(axis='y', labelsize=11, colors='#4A4A4A')
+        scores = ', '.join(f"{m}: {r2_score(t['Observed'], t[m]):.3f}" for m in models)
+        ax.set_title(f'{title}: [Test $R^2$] {scores}', fontsize=11, fontweight='bold', color='#1D3557', pad=10)
+        ax.set_ylabel('AGB Value', fontsize=11, fontweight='bold', color='#1D3557', labelpad=8)
+        ax.grid(True, linestyle=':', alpha=0.6, color='#CCCCCC')
+        for spine in ['top', 'right']:
+            ax.spines[spine].set_visible(False)
+        for spine in ['left', 'bottom']:
+            ax.spines[spine].set_color('#CCCCCC')
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(0.5, 0.03), ncol=len(handles), fontsize=11,
+               frameon=True, edgecolor='#E2E8F0')
+    plt.tight_layout()
+    fig.subplots_adjust(bottom=0.12, hspace=0.55)
+    _finish(fig, save)
+
+
+def sensitivity(dataset='D3', dpi=100, save=None):
+    """Figure 6: (A) largest drop of R2 over the tested values of each hyperparameter;
+    (B) change of R2 after a -20 % / +20 % change of each look-up table starting value."""
+    s = pd.read_csv(f'results/sensitivity_{dataset}.csv').iloc[1:]
+    hyper = s[s['Group'] == 'hyperparameter'].groupby('Parameter')['Impact (%)'].min().sort_values(ascending=False)
+    by_parameter = s[s['Group'] == 'look-up table'].groupby('Parameter', sort=False)['Impact (%)']
+    lookup = pd.DataFrame({'low': by_parameter.first(), 'high': by_parameter.last()})
+    lookup = lookup.loc[lookup.abs().max(axis=1).sort_values(kind='stable').index]
+
+    with plt.style.context('seaborn-v0_8-whitegrid'):
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(22, 9), dpi=dpi)
+
+        y = np.arange(len(hyper))
+        ax1.barh(y, hyper, align='center', color='#E63946', alpha=0.9, label='Negative Performance Drop', height=0.55)
+        for i, v in enumerate(hyper):
+            if v < -0.01:
+                ax1.text(v - 0.08, i, f'{v:+.1f}%', va='center', ha='right', fontsize=14, color='#444444',
+                         fontweight='bold')
+        ax1.set_yticks(y)
+        ax1.set_yticklabels([PARAM_LABELS[p] for p in hyper.index], fontsize=17, color='#2B2D42')
+        ax1.set_xlim(1.15 * hyper.min(), 0.5)
+        ax1.legend(loc='lower left', frameon=True, fontsize=14)
+
+        y = np.arange(len(lookup))
+        ax2.barh(y - 0.15, lookup['low'], align='center', color='#F4A261', alpha=0.9,
+                 label='Parameter Decreased (-20%)', height=0.28)
+        ax2.barh(y + 0.15, lookup['high'], align='center', color='#2A9D8F', alpha=0.9,
+                 label='Parameter Increased (+20%)', height=0.28)
+        for i, (low, high) in enumerate(zip(lookup['low'], lookup['high'])):
+            for v, dy, colour in ((low, -0.15, '#D96B27'), (high, 0.15, '#1B6B61')):
+                if abs(v) >= 0.05:
+                    ax2.annotate(f'{v:+.2f}%', xy=(v, i + dy), xytext=(-6 if v < 0 else 6, 0),
+                                 textcoords='offset points', va='center', ha='right' if v < 0 else 'left',
+                                 fontsize=14, color=colour, fontweight='bold')
+        ax2.set_yticks(y)
+        ax2.set_yticklabels([PARAM_LABELS[p] for p in lookup.index], fontsize=17, color='#2B2D42')
+        ax2.set_xlim(1.3 * lookup.min().min(), max(0.3, lookup.max().max() + 0.45))
+        ax2.legend(loc='lower left', frameon=True, fontsize=15)
+
+        for ax, title in [(ax1, '(A) Hyperparameter Sensitivity Map'),
+                          (ax2, r'(B) Biophysical Parameter Perturbation Sensitivity Map ($\pm$20%)')]:
+            ax.axvline(x=0.0, color='#1D3557', linestyle='-', linewidth=1.8, zorder=3)
+            ax.axvspan(-0.02, 0.02, color='#F1FAEE', alpha=0.7, zorder=1)
+            ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'{x:+.1f}%' if x != 0 else '0%'))
+            ax.tick_params(axis='x', labelsize=14, colors='#4A4A4A')
+            ax.set_xlabel('Performance Change on Mean $R^2$ (%)', fontsize=16, fontweight='bold', color='#1D3557',
+                          labelpad=12)
+            ax.set_title(title, fontsize=17, fontweight='bold', color='#1D3557', pad=18)
+            ax.grid(axis='x', linestyle=':', color='#CCCCCC', alpha=0.7, zorder=0)
+            ax.grid(axis='y', visible=False)
+            for spine in ['top', 'right', 'left', 'bottom']:
+                ax.spines[spine].set_visible(False)
+        fig.subplots_adjust(left=0.08, right=0.96, top=0.88, bottom=0.12, wspace=0.38)
+        _finish(fig, save)
+
+
+def scalability(dataset='D3', dpi=100, save=None):
+    """Figure 7: Bio-GRU fine-tuning time and Modvege calibration time for 15 to 94 paddocks."""
+    scal = pd.read_csv(f'results/scalability_{dataset}.csv')
+    biogru, modvege = scal['Bio-GRU (min)'].values, scal['Modvege (min)'].values
+    labels = [f'Sub-{i + 1}\n({n})' for i, n in enumerate(scal['Paddocks'])]
+    labels[-1] = f"All\n({scal['Paddocks'].iloc[-1]})"
+    x = np.arange(len(scal))
+
+    with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
+                                                                      'axes.edgecolor': '#D3D3D3'}):
+        fig, ax = plt.subplots(figsize=(11, 6.5), dpi=dpi)
+        ax.grid(True, which='major', ls='-', color='#E6EBF0', zorder=0)
+        ax.grid(True, which='minor', ls='--', color='#F2F5F8', alpha=0.7, zorder=0)
+        ax.plot(x, biogru * 60, color='#2E86C1', marker='o', linewidth=2.5, markersize=9,
+                label='Our Bio-GRU (Fine-tuning)', zorder=3)
+        ax.plot(x, modvege * 60, color='#7F8C8D', marker='s', linewidth=2.5, markersize=9,
+                label='Modvege (Calibration)', zorder=3)
+        ax.set_yscale('log')
+        ax.set_yticks([60, 600, 3600, 36000, 216000])
+        ax.set_yticklabels(['1 Min', '10 Mins', '1 Hour', '10 Hours', '60 Hours'], fontsize=12)
+
+        for i in x:
+            ax.annotate(f'{biogru[i]:.1f} mins', (i, biogru[i] * 60), textcoords='offset points', xytext=(0, -22),
+                        ha='center', va='top', color='#1F618D', fontweight='bold', fontsize=12)
+            ax.annotate(f'{modvege[i] / 60:.1f} hours', (i, modvege[i] * 60), textcoords='offset points',
+                        xytext=(0, 14), ha='center', va='bottom', color='#4A5568', fontweight='bold', fontsize=12)
+            ax.vlines(i, biogru[i] * 60, modvege[i] * 60, colors='#E74C3C', linestyles=':', alpha=0.4, linewidth=1.2)
+            ax.text(i, np.sqrt(biogru[i] * modvege[i]) * 60, f"{scal['Speed-up'].iloc[i]:.0f}x Faster",
+                    color='#E74C3C', fontweight='bold', fontsize=12, va='center', ha='center',
+                    bbox=dict(facecolor='white', alpha=0.8, edgecolor='none', pad=1.5))
+
+        ax.set_title('Computational Scalability Comparison: Bio-GRU vs Modvege', fontsize=14, fontweight='bold', pad=20)
+        ax.set_xlabel('Spatial Scale (Number of Paddocks)', fontsize=13, labelpad=10)
+        ax.set_ylabel('Computation Cost', fontsize=13, labelpad=10)
+        ax.set_xticks(x)
+        ax.set_xticklabels(labels, fontsize=12)
+        ax.set_xmargin(0.12)
+        ax.set_ylim(20, 500000)
+        ax.legend(loc='upper left', fontsize=12, frameon=True, facecolor='white', edgecolor='#D3D3D3')
+        plt.tight_layout()
+        _finish(fig, save)
+
+
+def _finish(fig, save):
+    if save:
+        fig.savefig(save, bbox_inches='tight', dpi=300)
+        plt.close(fig)
+    else:
+        plt.show()
