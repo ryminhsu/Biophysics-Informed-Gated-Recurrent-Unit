@@ -34,6 +34,10 @@ table and estimated by backpropagation together with the network. At forecast ti
     run_scalability.py     tuning time for 15 to 94 paddocks (Figure 7)
     run_holdout.py         forecasts for paddocks left out of training (grouped k-fold over farms)
     run_arimax.py          ARIMA and ARIMAX, one model per paddock
+    modvege/model.py       Modvege (daily simulation of the biomass compartments)
+    modvege/simulate.py    continuous simulation and 15-day forecasts for one paddock
+    modvege/calibrate.py   per-paddock calibration on the training period (Table 10)
+    modvege/export.py      Modvege forecasts, variables and parameters used by the other scripts
     plots.py               figures of the paper (temporal curves, sensitivity, scalability)
     results.ipynb          tables and figures of the paper in their order, then other results; read from results/
     data/                  paddock data (see data/README.md)
@@ -91,8 +95,8 @@ Three datasets share the paddocks and differ in their periods:
 
 The window length and the learning rate are fixed per dataset for all models. `results/tuning/` keeps every
 trial, the five candidates and the selected setting of each search; `configs.py` holds the selected settings.
-GC-LSTM uses the settings of the original submission. Bio-GRU-C is Bio-GRU with the look-up table started
-from the per-paddock Modvege calibration; all other settings are those of Bio-GRU.
+Bio-GRU-C is Bio-GRU with the look-up table started from the per-paddock Modvege calibration; all other
+settings are those of Bio-GRU.
 
     python tune.py --dataset D3 --model "Bio-GRU"
 
@@ -111,4 +115,21 @@ trained 10 times and tables give the mean ± SD over the runs. Run k uses seed 4
 runs are paired across models. Scalers are fitted on the training period, the weights of the epoch with
 the lowest validation loss are kept, and the test year is scored once after training.
 
-The Modvege calibration is not part of these scripts; the AGB it simulates is in `data/modvege_agb.csv`.
+## Modvege
+
+Modvege is calibrated for each paddock on the training period of a dataset (Optuna, TPE, seed 42; objective:
+R² between the simulated biomass of the green vegetative compartment and GREEN). The calibrated parameters are
+then fixed and the model is run as a 15-day forecaster: at every observation date the simulated green
+vegetative biomass is replaced by the observed GREEN and the model runs to the next observation date with
+the observed daily weather.
+
+    python -m modvege.calibrate D3                      # 3,600 trials per paddock, records at 170 / 1,200 / 2,400 / 3,600
+    python -m modvege.calibrate D1 --max-trials 2400    # D1 and D2 use the number of trials selected on D3
+    python -m modvege.calibrate D2 --max-trials 2400
+    python -m modvege.export
+
+`results/modvege_calibration_<dataset>.csv` holds the calibrated parameters and the calibration time per paddock
+and number of trials. `modvege.export` writes the Modvege files in `data/` and `results/modvege_budgets_D3.csv`
+(Table 10). The 2,400-trial calibration is used: it has the highest validation R² on D3. The Modvege row of
+Tables 4-6, the inputs of GC-LSTM and the starting values of Bio-GRU-C come from these files. Calibrating one
+dataset takes about 15 hours of computation at 2,400 trials (8 paddocks in parallel: about 2 hours).

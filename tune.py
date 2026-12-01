@@ -18,7 +18,7 @@ from biogru.experiment import run
 from biogru.models import DEFAULT_INIT
 
 SPACES = json.load(open('search_spaces.json'))
-KEY = {'BI-LSTM': 'bilstm', '1D-CNN': 'cnn', 'XGBoost': 'xgb', 'Random Forest': 'rf'}
+KEY = {'GC-LSTM': 'gc_lstm', 'BI-LSTM': 'bilstm', '1D-CNN': 'cnn', 'XGBoost': 'xgb', 'Random Forest': 'rf'}
 
 
 def sample(trial, space):

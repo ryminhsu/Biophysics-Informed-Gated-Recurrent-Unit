@@ -27,7 +27,7 @@ def load_data(obs, calib, sim, year, n_paddocks=None, par_conversion=True):
     """Merge the tables for one dataset.
 
     obs: 15-day records per paddock (GREEN, climate, SumT); calib: Modvege parameters calibrated per paddock
-    for the dataset whose test year is `year`; sim: Modvege variables per paddock and date.
+    and sim: Modvege variables per paddock and date, both for the dataset whose test year is `year`.
     Returns the merged frame, the calibrated parameters per paddock and the number of paddocks.
     """
     obs = obs[obs['OBSERVATION_DATE'].dt.year >= 2018].reset_index(drop=True)
@@ -39,7 +39,7 @@ def load_data(obs, calib, sim, year, n_paddocks=None, par_conversion=True):
         obs = obs[obs['PADDOCK_ID'].isin(keep)].reset_index(drop=True)
 
     df = obs.merge(calib[calib['YEAR'] == year], how='inner', on='PADDOCK_ID')
-    df = df.merge(sim, how='inner', on=['PADDOCK_ID', 'OBSERVATION_DATE'])
+    df = df.merge(sim, how='inner', on=['PADDOCK_ID', 'YEAR', 'OBSERVATION_DATE'])
     df['PADDOCK_ID_ENCODED'] = LabelEncoder().fit_transform(df['PADDOCK_ID'])
     n = df['PADDOCK_ID_ENCODED'].nunique()
 

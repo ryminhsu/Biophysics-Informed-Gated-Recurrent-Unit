@@ -4,4 +4,4 @@ w/o biophysical constraints (GRU only),0.653 ± 0.010,0.048,6.85
 paddock-wise scaling -> global scaling,0.703 ± 0.006,-0.002,-0.29
 w/o radiation conversion,0.682 ± 0.005,0.019,2.71
 w/o 15-day climate aggregation,0.671 ± 0.008,0.030,4.28
-look-up table started from Modvege calibration (Bio-GRU-C),0.675 ± 0.007,0.026,3.71
+look-up table started from Modvege calibration (Bio-GRU-C),0.675 ± 0.006,0.026,3.71

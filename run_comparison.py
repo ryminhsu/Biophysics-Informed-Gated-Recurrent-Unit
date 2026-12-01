@@ -32,7 +32,7 @@ for name in ['Bio-GRU'] + args.models:
              for k, r in enumerate(scores)]
     print(row, flush=True)
 
-# Modvege is deterministic: one simulation per paddock with the parameters calibrated on the training period
+# Modvege is deterministic: 15-day forecasts with the parameters calibrated per paddock on the training period
 rows.append({'Model': 'Modvege', **{m: f'{v:.3f}' for m, v in zip(['R2', 'RMSE', 'MAE', 'SMAPE'], modvege_scores(cfg))},
              'p (R2)': '-'})
 print(rows[-1], flush=True)

@@ -15,16 +15,20 @@ File names are set in `configs.py`.
 
 The other columns are not used by the code.
 
-**`modvege_parameters.csv`**: Modvege parameters calibrated per paddock, one row per paddock and `YEAR`
-(test year of the dataset). The columns `RUEmax`, `alpha_PAR`, `T0`, `T1`, `T2`, `SLA`, `K_DV`, `gammaGV`,
-`percentLAM`, `ST1`, `ST2`, `maxSEA` and `NI` start the look-up table of Bio-GRU-C (`K_DV` is `K` and
-`gammaGV` is `gamma` in the code). The other columns are not used by the code.
+**`daily.csv`**: daily climate per paddock, 2018-2024 (`DAILY_RAIN`, `MAX_TEMP`, `MIN_TEMP`, `RADIATION`,
+`ET_TALL_CROP`), and `GREEN` on the observation dates. Input of Modvege (`modvege/`).
 
-**`modvege_variables.csv`**: `GRO`, `PGRO`, `SEN`, `GV_AGE`, `ENV` per paddock and observation date,
-simulated with the calibrated Modvege. Inputs of GC-LSTM.
+**`modvege_parameters.csv`**: Modvege parameters calibrated per paddock on the training period, one row per
+paddock and `YEAR` (test year of the dataset). The columns `RUEmax`, `alpha_PAR`, `T0`, `T1`, `T2`, `SLA`,
+`K_DV`, `gammaGV`, `percentLAM`, `ST1`, `ST2`, `maxSEA` and `NI` start the look-up table of Bio-GRU-C (`K_DV` is
+`K` and `gammaGV` is `gamma` in the code).
 
-**`modvege_agb.csv`**: AGB simulated by Modvege per paddock and observation date; columns `D1`, `D2`, `D3` hold the
-simulation with the parameters calibrated on the training period of that dataset (empty after its test year).
+**`modvege_variables.csv`**: `GRO`, `PGRO`, `SEN`, `GV_AGE`, `ENV` per paddock, `YEAR` (test year of the dataset)
+and observation date, from the Modvege run that is re-initialised with GREEN at every observation date. The
+values of a date use GREEN up to the previous observation. Inputs of GC-LSTM.
+
+**`modvege_agb.csv`**: 15-day Modvege forecasts per paddock and observation date; columns `D1`, `D2`, `D3` hold
+the forecasts with the parameters calibrated on the training period of that dataset (empty after its test year).
 The Modvege row of the comparison tables and the Modvege curves are computed from this file.
 
 **`paddock_farm.csv`**: `PADDOCK_ID`, `FARM_ID`. Used by `run_holdout.py`, which keeps the paddocks of one

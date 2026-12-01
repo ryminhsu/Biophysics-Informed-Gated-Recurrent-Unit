@@ -15,6 +15,14 @@
    "hidden_size_1": ["int", 8, 48, 4],
    "dropout_rate": ["float", 0.05, 0.2, 0.01]
   },
+  "GC-LSTM": {
+   "init_w": ["float", 0.1, 0.9, 0.1],
+   "climate_encoder_size": ["int", 12, 32, 4],
+   "bio_encoder_size": ["int", 4, 12, 2],
+   "embed_dim": ["int", 4, 24, 4],
+   "fc_hidden_size": ["int", 4, 12, 4],
+   "dropout_rate": ["float", 0.05, 0.15, 0.01]
+  },
   "1D-CNN": {
    "out_channels_1": ["int", 8, 24, 2],
    "out_channels_2": ["int", 16, 48, 4],
@@ -71,6 +79,14 @@
    "hidden_size_1": ["int", 8, 48, 4],
    "dropout_rate": ["float", 0.05, 0.2, 0.01]
   },
+  "GC-LSTM": {
+   "init_w": ["float", 0.1, 0.9, 0.1],
+   "climate_encoder_size": ["int", 12, 32, 4],
+   "bio_encoder_size": ["int", 4, 12, 2],
+   "embed_dim": ["int", 4, 24, 4],
+   "fc_hidden_size": ["int", 4, 12, 4],
+   "dropout_rate": ["float", 0.05, 0.2, 0.01]
+  },
   "1D-CNN": {
    "out_channels_1": ["int", 8, 24, 2],
    "out_channels_2": ["int", 16, 48, 4],
@@ -125,6 +141,14 @@
   },
   "BI-LSTM": {
    "hidden_size_1": ["int", 8, 48, 4],
+   "dropout_rate": ["float", 0.05, 0.2, 0.01]
+  },
+  "GC-LSTM": {
+   "init_w": ["float", 0.1, 0.5, 0.01],
+   "climate_encoder_size": ["int", 12, 32, 4],
+   "bio_encoder_size": ["int", 4, 12, 2],
+   "embed_dim": ["int", 4, 24, 4],
+   "fc_hidden_size": ["int", 4, 12, 4],
    "dropout_rate": ["float", 0.05, 0.2, 0.01]
   },
   "1D-CNN": {

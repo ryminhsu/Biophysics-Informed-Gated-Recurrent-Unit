@@ -117,13 +117,13 @@ def forecasts(name, cfg, seed=42):
 
 
 def modvege_agb(cfg):
-    """Stored Modvege simulation for the dataset (parameters calibrated per paddock on its training period)."""
+    """15-day Modvege forecasts for the dataset (parameters calibrated per paddock on its training period)."""
     sim = pd.read_csv(f"{configs.DATA_DIR}/{configs.FILES['modvege_agb']}", parse_dates=['OBSERVATION_DATE'])
     return sim[['PADDOCK_ID', 'OBSERVATION_DATE', cfg['name']]].rename(columns={cfg['name']: 'Modvege'}).dropna()
 
 
 def modvege_scores(cfg, period='test'):
-    """R2, RMSE, MAE and SMAPE of the stored Modvege simulation in one period."""
+    """R2, RMSE, MAE and SMAPE of the Modvege forecasts in one period."""
     d = tables()[0][['PADDOCK_ID', 'OBSERVATION_DATE', 'GREEN']].merge(modvege_agb(cfg))
     d = d[date_mask(d['OBSERVATION_DATE'], *cfg[period])]
     return metrics(d['GREEN'].values, d['Modvege'].values)
