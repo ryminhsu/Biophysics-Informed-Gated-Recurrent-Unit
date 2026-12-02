@@ -37,6 +37,8 @@ table and estimated by backpropagation together with the network. At forecast ti
                            Table C.1): Bio-GRU, the baselines trained across paddocks, and the GRU-only
                            ablation variant
     run_arimax.py          ARIMA and ARIMAX, one model per paddock (rows of Tables 4-6)
+    run_bootstrap.py       paired bootstrap across paddocks for the difference in R2 between Bio-GRU and
+                           each baseline
     modvege/model.py       Modvege (daily simulation of the biomass compartments)
     modvege/simulate.py    continuous simulation and 15-day forecasts for one paddock
     modvege/calibrate.py   per-paddock calibration on the training period (Table 10)
@@ -115,6 +117,7 @@ settings are those of Bio-GRU. `run_arimax.py` selects the order of ARIMA and AR
     python run_scalability.py
     python run_holdout.py --dataset D3
     python run_arimax.py --dataset D3      # needs statsmodels
+    python run_bootstrap.py --dataset D3   # after run_comparison.py and run_arimax.py
 
 Each script writes a CSV to `results/`; `results.ipynb` shows them table by table and figure by figure, in the order of the paper. Every model is
 trained 10 times and tables give the mean ± SD over the runs. Run k uses seed 42 + k for all models, so

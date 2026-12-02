@@ -57,11 +57,13 @@ def build(name, cfg, input_dim, n_paddocks, calibrated):
     raise ValueError(name)
 
 
-def run(name, cfg, runs=None, split='test', scaling='paddock', par_conversion=True, aggregated=True, **overrides):
+def run(name, cfg, runs=None, split='test', scaling='paddock', par_conversion=True, aggregated=True, forecasts=False,
+        **overrides):
     """Train `name` on dataset `cfg` with seeds 42, 43, ... and score each run on `split`.
 
     overrides: lookback, eta, alpha, eta_bio, or init (dict of look-up table starting values).
-    Returns an array with one row (R2, RMSE, MAE, SMAPE) per run.
+    Returns an array with one row (R2, RMSE, MAE, SMAPE) per run; with forecasts=True also a frame
+    (paddock, date, observed) and one row of forecasts per run.
     """
     cfg = copy.deepcopy(cfg)
     cfg['init'].update(overrides.pop('init', {}))
@@ -74,13 +76,21 @@ def run(name, cfg, runs=None, split='test', scaling='paddock', par_conversion=Tr
     df, calibrated, n_paddocks = load_data(*tables(), year, configs.N_PADDOCKS, par_conversion)
     extra = (AVG15 if aggregated else []) + (MODVEGE_VARS if name == 'GC-LSTM' else [])
 
-    scores = []
+    scores, pooled, index = [], [], None
     for k in range(runs or configs.RUNS):
         model, paddocks = train_one(name, cfg, df, calibrated, n_paddocks, 42 + k, lookback, eta, eta_bio, alpha,
                                     extra, scaling)
         X, y, label_range, ids = get_eval_data(paddocks, split)
         scores.append(evaluate(model, X, y, label_range, ids))
-    return np.array(scores)
+        if forecasts:
+            pooled.append(predict(model, X, label_range, ids).ravel())
+            if index is None:
+                names = df.groupby('PADDOCK_ID_ENCODED')['PADDOCK_ID'].first()
+                index = pd.DataFrame({
+                    'PADDOCK_ID': names.loc[ids.numpy()].values,
+                    'OBSERVATION_DATE': np.concatenate([d[split]['date'].values for d in paddocks.values()]),
+                    'Observed': minmax_inverse(np.asarray(y).reshape(-1, 1), *label_range).ravel()})
+    return (np.array(scores), index, np.array(pooled)) if forecasts else np.array(scores)
 
 
 def train_one(name, cfg, df, calibrated, n_paddocks, seed, lookback, eta, eta_bio, alpha, extra, scaling='paddock'):
