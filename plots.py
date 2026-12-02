@@ -30,7 +30,7 @@ PARAM_LABELS = {
 
 
 def temporal_curves(dataset, dpi=100, save=None):
-    """Figures 3-5: forecasts for the best, median and worst paddock (test R2 of Bio-GRU)."""
+    """Figures 4-6: forecasts for the best, median and worst paddock (test R2 of Bio-GRU)."""
     f = pd.read_csv(f'results/forecasts_{dataset}.csv', parse_dates=['OBSERVATION_DATE'])
     models = ['Modvege'] + [m for m in f.columns[4:] if m != 'Modvege']
     cutoff = pd.Timestamp(configs.DATASETS[dataset]['test'][0][0] + 1, 2, 1)
@@ -82,7 +82,7 @@ def temporal_curves(dataset, dpi=100, save=None):
 
 
 def sensitivity(dataset='D3', dpi=100, save=None):
-    """Figure 6: (A) largest drop of R2 over the tested values of each hyperparameter;
+    """Figure 7: (A) largest drop of R2 over the tested values of each hyperparameter;
     (B) change of R2 after a -20 % / +20 % change of each look-up table starting value."""
     s = pd.read_csv(f'results/sensitivity_{dataset}.csv').iloc[1:]
     hyper = s[s['Group'] == 'hyperparameter'].groupby('Parameter')['Impact (%)'].min().sort_values(ascending=False)
@@ -138,7 +138,7 @@ def sensitivity(dataset='D3', dpi=100, save=None):
 
 
 def scalability(dataset='D3', dpi=100, save=None):
-    """Figure 7: Bio-GRU fine-tuning time and Modvege calibration time for 15 to 94 paddocks."""
+    """Figure 9: Bio-GRU fine-tuning time and Modvege calibration time for 15 to 94 paddocks."""
     scal = pd.read_csv(f'results/scalability_{dataset}.csv')
     biogru, modvege = scal['Bio-GRU (min)'].values, scal['Modvege (min)'].values
     labels = [f'Sub-{i + 1}\n({n})' for i, n in enumerate(scal['Paddocks'])]
@@ -181,7 +181,7 @@ def scalability(dataset='D3', dpi=100, save=None):
 
 
 def alpha_curve(dpi=100, save=None):
-    """R2 of Bio-GRU minus R2 of the GRU backbone against the biophysical loss weight, on the validation
+    """Figure 8: R2 of Bio-GRU minus R2 of the GRU backbone against the biophysical loss weight, on the validation
     and the test year of each dataset (runs paired by seed; band: one SD)."""
     with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
                                                                       'axes.edgecolor': '#D3D3D3'}):
@@ -219,7 +219,7 @@ def alpha_curve(dpi=100, save=None):
 
 
 def holdout(dpi=100, save=None):
-    """Test R2 of Bio-GRU, the baselines and the GRU-only ablation variant when all paddocks are in training
+    """Figure 10: test R2 of Bio-GRU, the baselines and the GRU-only ablation variant when all paddocks are in training
     (main experiment) and when the forecast paddocks are held out (5 folds over farms)."""
     order = ['Bio-GRU', 'RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost',
              'Bootstrapped Bagging', 'GRU only']   # last row: ablation variant, not a baseline
@@ -262,7 +262,7 @@ def holdout(dpi=100, save=None):
 
 
 def forecast_windows(dataset='D3', dpi=100, save=None):
-    """Input windows and targets of the forecasts around the start of the test period (one paddock)."""
+    """Figure 3: input windows and targets of the forecasts around the start of the test period (one paddock)."""
     from matplotlib.patches import FancyBboxPatch
     from biogru.data import date_mask
     cfg = configs.DATASETS[dataset]

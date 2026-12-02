@@ -1,4 +1,4 @@
-"""Forecasts for the temporal curves (Figures 3-5): Bio-GRU, GC-LSTM, the best traditional ML baseline of the
+"""Forecasts for the temporal curves (Figures 4-6): Bio-GRU, GC-LSTM, the best traditional ML baseline of the
 dataset (by test R2 in results/comparison_<dataset>.csv) and Modvege. Deep and ML models: run with seed 42."""
 import argparse
 
