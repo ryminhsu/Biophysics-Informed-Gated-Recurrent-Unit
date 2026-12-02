@@ -252,11 +252,71 @@ def holdout(dpi=100, save=None):
         axes[0].set_yticklabels(order[:-1] + ['GRU only (ablation)'], fontsize=13)
         axes[0].get_yticklabels()[0].set_fontweight('bold')
         handles = [plt.Line2D([], [], marker='o', linestyle='', markersize=8.5, markerfacecolor='white',
-                              markeredgecolor='#64748B', markeredgewidth=2, label='Paddock in training (main experiment)'),
+                              markeredgecolor='#64748B', markeredgewidth=2, label='Paddock included in training (main experiment)'),
                    plt.Line2D([], [], marker='o', linestyle='', markersize=8.5, color='#64748B',
                               label='Paddock held out')]
         fig.legend(handles=handles, loc='lower center', ncol=2, fontsize=12.5, frameon=False,
                    bbox_to_anchor=(0.5, 0.0))
+        plt.tight_layout(rect=(0, 0.06, 1, 1))
+        _finish(fig, save)
+
+
+def forecast_windows(dataset='D3', dpi=100, save=None):
+    """Input windows and targets of the forecasts around the start of the test period (one paddock)."""
+    from matplotlib.patches import FancyBboxPatch
+    from biogru.data import date_mask
+    cfg = configs.DATASETS[dataset]
+    w = cfg['lookback']
+    obs = pd.read_csv('data/observations.csv', usecols=['PADDOCK_ID', 'OBSERVATION_DATE'], parse_dates=['OBSERVATION_DATE'])
+    dates = obs.loc[obs['PADDOCK_ID'] == obs['PADDOCK_ID'].iloc[0], 'OBSERVATION_DATE'].drop_duplicates().sort_values()
+    first = int(date_mask(dates, *cfg['test']).values.argmax())      # first observation of the test period
+    dates = dates.iloc[first - w - 1: first + 4].reset_index(drop=True)
+    in_test = date_mask(dates, *cfg['test']).values
+    boundary = in_test.argmax() - 0.5
+    targets = range(w, len(dates))
+    labels = ['Last validation forecast', 'First test forecast', 'Second test forecast', 'Third test forecast',
+              'Fourth test forecast']
+
+    with plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'], 'font.family': 'sans-serif'}):
+        fig, ax = plt.subplots(figsize=(11, 4.6), dpi=dpi)
+        rows = len(targets)
+        ax.axvspan(-0.6, boundary, color=PERIODS['val'][1], zorder=0)
+        ax.axvspan(boundary, len(dates) - 0.4, color=PERIODS['test'][1], zorder=0)
+        ax.axvline(boundary, color='#94A3B8', linestyle='--', linewidth=1.0, zorder=1)
+        ax.text((boundary - 0.6) / 2, rows + 0.05, f"Validation period ({cfg['val'][0][0]})", ha='center', va='center',
+                fontsize=13, fontweight='bold', color=PERIODS['val'][2])
+        ax.text((boundary + len(dates) - 0.4) / 2, rows + 0.05, f"Test period ({cfg['test'][0][0]})", ha='center',
+                va='center', fontsize=13, fontweight='bold', color=PERIODS['test'][2])
+
+        def cell(x, y, colour, text):
+            ax.add_patch(FancyBboxPatch((x - 0.38, y - 0.3), 0.76, 0.6, boxstyle='round,pad=0.02,rounding_size=0.08',
+                                        facecolor=colour, edgecolor='white', linewidth=1.5, zorder=3))
+            ax.text(x, y, text, ha='center', va='center', fontsize=11, color='white', fontweight='bold', zorder=4)
+
+        for r, t in enumerate(targets):
+            y = rows - 1 - r
+            for k, x in enumerate(range(t - w, t)):
+                cell(x, y, '#64748B', f'$t-{w - 1 - k}$' if k < w - 1 else '$t$')
+            cell(t, y, '#2E86C1', '$t+1$')
+            if r == 1:
+                ax.add_patch(FancyBboxPatch((t - w - 0.47, y - 0.4), w + 0.94, 0.8, boxstyle='round,pad=0.02,rounding_size=0.1',
+                                            facecolor='none', edgecolor='#B91C1C', linewidth=1.8, zorder=5))
+        ax.set_yticks(range(rows))
+        ax.set_yticklabels(labels[:rows][::-1], fontsize=12)
+        ax.get_yticklabels()[rows - 2].set_fontweight('bold')
+        ax.set_xticks(range(len(dates)))
+        ax.set_xticklabels([d.strftime('%d %b') + '\n' + d.strftime('%Y') for d in dates], fontsize=11)
+        ax.set_xlabel('Observation date (15-day interval)', fontsize=12, labelpad=8)
+        ax.set_xlim(-0.6, len(dates) - 0.4)
+        ax.set_ylim(-0.6, rows + 0.45)
+        ax.tick_params(length=0)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        handles = [plt.Line2D([], [], marker='s', linestyle='', markersize=12, color='#64748B',
+                              label=f'Input window ($W$ = {w} observations: AGB and climate)'),
+                   plt.Line2D([], [], marker='s', linestyle='', markersize=12, color='#2E86C1',
+                              label='Target: AGB at the next observation date')]
+        fig.legend(handles=handles, loc='lower center', ncol=2, fontsize=12, frameon=False, bbox_to_anchor=(0.5, -0.02))
         plt.tight_layout(rect=(0, 0.06, 1, 1))
         _finish(fig, save)
 
