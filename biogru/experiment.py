@@ -138,22 +138,25 @@ def paddock_folds(df, n_folds=5):
             for _, idx in GroupKFold(n_folds).split(pads, groups=pads['FARM_ID'])]
 
 
-def run_holdout(name, cfg, n_folds=5, scaling='paddock', runs=None):
+def run_holdout(name, cfg, n_folds=5, scaling='paddock', runs=None, forecasts=False):
     """Spatial hold-out: each fold of paddocks is left out of training and validation and forecast in the
     test period by a model trained on the other paddocks. Test forecasts of all folds are pooled per seed.
 
     scaling='paddock': a held-out paddock is scaled with its own records from the training period (inputs only);
     scaling='global': one scaler fitted on the training paddocks.
+    forecasts=True also returns the pooled forecasts: a frame (paddock, date, fold, observed) and one row of
+    forecasts per run.
     """
     year = cfg['test'][0][0]
     df, _, n_paddocks = load_data(*tables(), year, configs.N_PADDOCKS)
     folds = paddock_folds(df, n_folds)
+    names = df.groupby('PADDOCK_ID_ENCODED')['PADDOCK_ID'].first()
     bio = cfg['biogru']
 
-    scores = []
+    scores, pooled, index = [], [], None
     for k in range(runs or configs.RUNS):
-        y_true, y_pred = [], []
-        for held in folds:
+        y_true, y_pred, rows = [], [], []
+        for f, held in enumerate(folds):
             set_seed(42 + k)
             train, val, _, paddocks = create_datasets(df, cfg['lookback'], cfg['train'], cfg['val'], cfg['test'],
                                                       scaling=scaling, sequence=name in DEEP, holdout=held)
@@ -165,8 +168,17 @@ def run_holdout(name, cfg, n_folds=5, scaling='paddock', runs=None):
             X, y, label_range, ids = get_eval_data(paddocks, 'test', only=held)
             y_pred.append(predict(model, X, label_range, ids))
             y_true.append(minmax_inverse(np.asarray(y).reshape(-1, 1), *label_range))
+            if index is None:
+                rows.append(pd.DataFrame({
+                    'PADDOCK_ID': names.loc[ids.numpy()].values,
+                    'OBSERVATION_DATE': np.concatenate([d['test']['date'].values
+                                                        for pid, d in paddocks.items() if pid in held]),
+                    'Fold': f + 1, 'Observed': y_true[-1].ravel()}))
+        if index is None:
+            index = pd.concat(rows, ignore_index=True)
         scores.append(metrics(np.concatenate(y_true), np.concatenate(y_pred)))
-    return np.array(scores)
+        pooled.append(np.concatenate(y_pred).ravel())
+    return (np.array(scores), index, np.array(pooled)) if forecasts else np.array(scores)
 
 
 def summary(scores):

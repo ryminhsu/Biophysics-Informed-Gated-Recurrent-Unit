@@ -31,14 +31,16 @@ table and estimated by backpropagation together with the network. At forecast ti
     run_ablation.py        ablation of Bio-GRU components (Tables 7-9)
     run_sensitivity.py     sensitivity to hyperparameters and to the look-up table starting values (Figure 6,
                            Appendix B)
-    run_scalability.py     tuning time for 15 to 94 paddocks (Figure 7)
-    run_holdout.py         forecasts for paddocks left out of training (grouped k-fold over farms)
-    run_arimax.py          ARIMA and ARIMAX, one model per paddock
+    run_alpha_curve.py     validation and test R2 against the loss weight alpha (Figure 7, Table B.3)
+    run_scalability.py     tuning time for 15 to 94 paddocks (Figure 8)
+    run_holdout.py         forecasts for paddocks held out of training, 5 folds grouped by farm (Figure 9,
+                           Table C.1)
+    run_arimax.py          ARIMA and ARIMAX, one model per paddock (rows of Tables 4-6)
     modvege/model.py       Modvege (daily simulation of the biomass compartments)
     modvege/simulate.py    continuous simulation and 15-day forecasts for one paddock
     modvege/calibrate.py   per-paddock calibration on the training period (Table 10)
     modvege/export.py      Modvege forecasts, variables and parameters used by the other scripts
-    plots.py               figures of the paper (temporal curves, sensitivity, scalability)
+    plots.py               figures of the paper (temporal curves, sensitivity, alpha, scalability, hold-out)
     results.ipynb          tables and figures of the paper in their order, then other results; read from results/
     data/                  paddock data (see data/README.md)
     results/               output of the scripts; results/tuning/ holds every trial of every search
@@ -96,7 +98,8 @@ Three datasets share the paddocks and differ in their periods:
 The window length and the learning rate are fixed per dataset for all models. `results/tuning/` keeps every
 trial, the five candidates and the selected setting of each search; `configs.py` holds the selected settings.
 Bio-GRU-C is Bio-GRU with the look-up table started from the per-paddock Modvege calibration; all other
-settings are those of Bio-GRU.
+settings are those of Bio-GRU. `run_arimax.py` selects the order of ARIMA and ARIMAX with the same 120 trials
+(step 2 is not needed for a deterministic model).
 
     python tune.py --dataset D3 --model "Bio-GRU"
 
@@ -106,9 +109,10 @@ settings are those of Bio-GRU.
     python run_forecasts.py --dataset D3
     python run_ablation.py --dataset D3
     python run_sensitivity.py --dataset D3
+    python run_alpha_curve.py --dataset D2
     python run_scalability.py
-    python run_holdout.py --dataset D3 --scaling paddock
-    python run_arimax.py --dataset D3
+    python run_holdout.py --dataset D3
+    python run_arimax.py --dataset D3      # needs statsmodels
 
 Each script writes a CSV to `results/`; `results.ipynb` shows them table by table and figure by figure, in the order of the paper. Every model is
 trained 10 times and tables give the mean ± SD over the runs. Run k uses seed 42 + k for all models, so

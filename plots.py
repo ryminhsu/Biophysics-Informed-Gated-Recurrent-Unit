@@ -180,6 +180,87 @@ def scalability(dataset='D3', dpi=100, save=None):
         _finish(fig, save)
 
 
+def alpha_curve(dpi=100, save=None):
+    """R2 of Bio-GRU minus R2 of the GRU backbone against the biophysical loss weight, on the validation
+    and the test year of each dataset (runs paired by seed; band: one SD)."""
+    with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
+                                                                      'axes.edgecolor': '#D3D3D3'}):
+        fig, axes = plt.subplots(1, 3, figsize=(11, 3.9), dpi=dpi, sharey=True)
+        for ax, (name, cfg), tag in zip(axes, configs.DATASETS.items(), 'ABC'):
+            runs = pd.read_csv(f'results/alpha_curve_{name}_runs.csv')
+            gru = runs[runs['Model'] == 'GRU'].set_index('Seed')
+            bio = runs[runs['Model'] == 'Bio-GRU']
+            selected = cfg['biogru']['alpha']
+            ax.axhline(0, color='#1D3557', linewidth=1.3, zorder=2)
+            ax.axvline(selected, color='#94A3B8', linestyle='--', linewidth=1.0, zorder=1)
+            for split, year, colour, marker in (('val', cfg['val'][0][0], '#0369A1', 'o'),
+                                                ('test', cfg['test'][0][0], '#B45309', 's')):
+                d = bio.assign(diff=bio[f'R2 {split}'].values - gru.loc[bio['Seed'], f'R2 {split}'].values)
+                g = d.groupby('alpha')['diff'].agg(['mean', 'std'])
+                ax.fill_between(g.index, g['mean'] - g['std'], g['mean'] + g['std'], color=colour, alpha=0.13, zorder=2)
+                ax.plot(g.index, g['mean'], color=colour, marker=marker, linewidth=2.2, markersize=6.5, zorder=3,
+                        label='Validation year' if split == 'val' else 'Test year')
+                ax.annotate(str(year), (1.0, g['mean'].iloc[-1]), textcoords='offset points', xytext=(7, 0),
+                            va='center', fontsize=12, color=colour, fontweight='bold')
+            ax.annotate(rf'selected $\alpha$ = {selected:g}', (selected, 1.0), xycoords=('data', 'axes fraction'),
+                        textcoords='offset points', xytext=(-5, -5) if selected > 0.6 else (5, -5),
+                        ha='right' if selected > 0.6 else 'left', va='top', fontsize=11.5,
+                        color='#475569')
+            ax.set_title(f'({tag}) {name}', fontsize=14, fontweight='bold', pad=8)
+            ax.set_xlabel(r'Biophysical loss weight ($\alpha$)', fontsize=13, labelpad=6)
+            ax.set_xlim(0.05, 1.2)
+            ax.set_xticks([0.1, 0.3, 0.5, 0.7, 1.0])
+            ax.tick_params(labelsize=12)
+            ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f'{v:+.2f}' if abs(v) > 1e-9 else '0'))
+        axes[0].set_ylabel('$R^2$ of Bio-GRU $-$ $R^2$ of GRU only', fontsize=13, labelpad=6)
+        axes[0].legend(loc='lower left', fontsize=12, frameon=True, facecolor='white', edgecolor='#D3D3D3')
+        plt.tight_layout()
+        _finish(fig, save)
+
+
+def holdout(dpi=100, save=None):
+    """Test R2 of each model when all paddocks are in training (main experiment) and when the forecast
+    paddocks are held out (5 folds over farms)."""
+    order = ['Bio-GRU', 'GRU only', 'BI-LSTM', 'RNN-TCN', '1D-CNN', 'Linear Regression', 'Random Forest',
+             'XGBoost', 'Bootstrapped Bagging']
+    mean = lambda cell: float(str(cell).split(' ')[0])
+    with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
+                                                                      'axes.edgecolor': '#D3D3D3'}):
+        fig, axes = plt.subplots(1, 3, figsize=(11, 4.9), dpi=dpi, sharey=True)
+        y = np.arange(len(order))[::-1]
+        for ax, (name, cfg), tag in zip(axes, configs.DATASETS.items(), 'ABC'):
+            seen = pd.read_csv(f'results/comparison_{name}.csv').set_index('Model')['R2'].map(mean)
+            seen['GRU only'] = mean(pd.read_csv(f'results/ablation_{name}.csv')['R2'].iloc[1])
+            held = pd.read_csv(f'results/holdout_{name}.csv').set_index('Model')['R2'].map(mean)
+            held = held.rename({'GRU': 'GRU only'})
+            for yi, m in zip(y, order):
+                colour = '#2E86C1' if m == 'Bio-GRU' else '#64748B'
+                ax.plot([seen[m], held[m]], [yi, yi], color=colour, linewidth=2.2, alpha=0.6, zorder=2)
+                ax.scatter(seen[m], yi, s=70, facecolor='white', edgecolor=colour, linewidth=2, zorder=3)
+                ax.scatter(held[m], yi, s=70, color=colour, zorder=4)
+                ax.annotate(f'{held[m] - seen[m]:+.3f}', (max(seen[m], held[m]), yi), textcoords='offset points',
+                            xytext=(8, 0), va='center', fontsize=12, color=colour,
+                            fontweight='bold' if m == 'Bio-GRU' else 'normal')
+            lo, hi = min(seen[order].min(), held[order].min()), max(seen[order].max(), held[order].max())
+            ax.set_xlim(lo - 0.06 * (hi - lo), hi + 0.38 * (hi - lo))
+            ax.set_title(f"({tag}) {name} (Test {cfg['test'][0][0]})", fontsize=14, fontweight='bold', pad=8)
+            ax.set_xlabel('$R^2$', fontsize=13, labelpad=6)
+            ax.tick_params(labelsize=12)
+            ax.xaxis.set_major_locator(plt.MaxNLocator(5))
+            ax.grid(axis='y', visible=False)
+        axes[0].set_yticks(y)
+        axes[0].set_yticklabels(order, fontsize=13)
+        axes[0].get_yticklabels()[0].set_fontweight('bold')
+        handles = [plt.Line2D([], [], marker='o', linestyle='', markersize=8.5, markerfacecolor='white',
+                              markeredgecolor='#64748B', markeredgewidth=2, label='Paddock in training (main experiment)'),
+                   plt.Line2D([], [], marker='o', linestyle='', markersize=8.5, color='#64748B',
+                              label='Paddock held out')]
+        fig.legend(handles=handles, loc='lower center', ncol=2, fontsize=12.5, frameon=False,
+                   bbox_to_anchor=(0.5, 0.0))
+        plt.tight_layout(rect=(0, 0.06, 1, 1))
+        _finish(fig, save)
+
+
 def _finish(fig, save):
     if save:
         fig.savefig(save, bbox_inches='tight', dpi=300)
