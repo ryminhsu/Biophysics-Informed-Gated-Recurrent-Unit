@@ -3,6 +3,7 @@
 The periods of the dataset are kept: a model is trained and validated on the training paddocks and
 forecasts the test year of the held-out paddocks. Settings are those of the main experiment (no re-tuning).
 Models that are fitted to each paddock (Modvege, GC-LSTM, Bio-GRU-C, ARIMA, ARIMAX) are not run.
+'GRU only' is Bio-GRU without the biophysical constraints (the ablation variant of Tables 7-9), not a baseline.
 Writes results/holdout_<dataset>.csv (mean and SD over runs), _runs.csv (every run) and _forecasts.csv
 (pooled forecasts, mean over runs).
 """
@@ -13,8 +14,9 @@ import pandas as pd
 import configs
 from biogru.experiment import run_holdout, summary
 
-MODELS = ['Bio-GRU', 'GRU', 'RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost',
-          'Bootstrapped Bagging']
+BASELINES = ['RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost', 'Bootstrapped Bagging']
+MODELS = ['Bio-GRU'] + BASELINES + ['GRU']
+LABEL = {'GRU': 'GRU only'}
 METRICS = ['R2', 'RMSE', 'MAE', 'SMAPE']
 
 parser = argparse.ArgumentParser()
@@ -30,15 +32,16 @@ rows, runs, frame, every = [], [], None, {}
 for name in args.models:
     scores, index, pooled = run_holdout(name, cfg, args.folds, args.scaling, forecasts=True)
     mean, sd = summary(scores)
-    row = {'Model': name}
+    label = LABEL.get(name, name)
+    row = {'Model': label}
     for metric, m, s in zip(METRICS, mean, sd):
         row[metric] = f'{m:.3f} ± {s:.3f}'
     rows.append(row)
-    runs += [{'Model': name, 'Seed': 42 + k, **dict(zip(METRICS, r))} for k, r in enumerate(scores)]
+    runs += [{'Model': label, 'Seed': 42 + k, **dict(zip(METRICS, r))} for k, r in enumerate(scores)]
     frame = index if frame is None else frame
     assert (index['Observed'].round(2) == frame['Observed'].round(2)).all()
-    frame[name] = pooled.mean(0)
-    every[name] = pooled
+    frame[label] = pooled.mean(0)
+    every[label] = pooled
     print(row, flush=True)
 
 tag = args.dataset if args.scaling == 'paddock' else f'{args.dataset}_{args.scaling}'

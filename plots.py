@@ -219,10 +219,10 @@ def alpha_curve(dpi=100, save=None):
 
 
 def holdout(dpi=100, save=None):
-    """Test R2 of each model when all paddocks are in training (main experiment) and when the forecast
-    paddocks are held out (5 folds over farms)."""
-    order = ['Bio-GRU', 'GRU only', 'BI-LSTM', 'RNN-TCN', '1D-CNN', 'Linear Regression', 'Random Forest',
-             'XGBoost', 'Bootstrapped Bagging']
+    """Test R2 of Bio-GRU, the baselines and the GRU-only ablation variant when all paddocks are in training
+    (main experiment) and when the forecast paddocks are held out (5 folds over farms)."""
+    order = ['Bio-GRU', 'RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost',
+             'Bootstrapped Bagging', 'GRU only']   # last row: ablation variant, not a baseline
     mean = lambda cell: float(str(cell).split(' ')[0])
     with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
                                                                       'axes.edgecolor': '#D3D3D3'}):
@@ -232,7 +232,6 @@ def holdout(dpi=100, save=None):
             seen = pd.read_csv(f'results/comparison_{name}.csv').set_index('Model')['R2'].map(mean)
             seen['GRU only'] = mean(pd.read_csv(f'results/ablation_{name}.csv')['R2'].iloc[1])
             held = pd.read_csv(f'results/holdout_{name}.csv').set_index('Model')['R2'].map(mean)
-            held = held.rename({'GRU': 'GRU only'})
             for yi, m in zip(y, order):
                 colour = '#2E86C1' if m == 'Bio-GRU' else '#64748B'
                 ax.plot([seen[m], held[m]], [yi, yi], color=colour, linewidth=2.2, alpha=0.6, zorder=2)
@@ -248,8 +247,9 @@ def holdout(dpi=100, save=None):
             ax.tick_params(labelsize=12)
             ax.xaxis.set_major_locator(plt.MaxNLocator(5))
             ax.grid(axis='y', visible=False)
+            ax.axhline(0.5, color='#94A3B8', linestyle='--', linewidth=1.0, zorder=1)
         axes[0].set_yticks(y)
-        axes[0].set_yticklabels(order, fontsize=13)
+        axes[0].set_yticklabels(order[:-1] + ['GRU only (ablation)'], fontsize=13)
         axes[0].get_yticklabels()[0].set_fontweight('bold')
         handles = [plt.Line2D([], [], marker='o', linestyle='', markersize=8.5, markerfacecolor='white',
                               markeredgecolor='#64748B', markeredgewidth=2, label='Paddock in training (main experiment)'),

@@ -34,7 +34,8 @@ table and estimated by backpropagation together with the network. At forecast ti
     run_alpha_curve.py     validation and test R2 against the loss weight alpha (Figure 7, Table B.3)
     run_scalability.py     tuning time for 15 to 94 paddocks (Figure 8)
     run_holdout.py         forecasts for paddocks held out of training, 5 folds grouped by farm (Figure 9,
-                           Table C.1)
+                           Table C.1): Bio-GRU, the baselines trained across paddocks, and the GRU-only
+                           ablation variant
     run_arimax.py          ARIMA and ARIMAX, one model per paddock (rows of Tables 4-6)
     modvege/model.py       Modvege (daily simulation of the biomass compartments)
     modvege/simulate.py    continuous simulation and 15-day forecasts for one paddock
