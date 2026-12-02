@@ -27,24 +27,23 @@ table and estimated by backpropagation together with the network. At forecast ti
     search_spaces.json     search space of every tuned model
     tune.py                hyperparameter selection on the validation year
     run_comparison.py      Bio-GRU against the baselines (Tables 4-6)
-    run_forecasts.py       forecasts for the temporal curves (Figures 4-6)
+    run_forecasts.py       forecasts for the temporal curves (Figures 6-8)
     run_ablation.py        ablation of Bio-GRU components (Tables 7-9)
-    run_sensitivity.py     sensitivity to hyperparameters and to the look-up table starting values (Figure 7,
+    run_sensitivity.py     sensitivity to hyperparameters and to the look-up table starting values (Figure 9,
                            Appendix B)
-    run_alpha_curve.py     validation and test R2 against the loss weight alpha (Figure 8, Table B.3)
-    run_scalability.py     tuning time for 15 to 94 paddocks (Figure 9)
-    run_holdout.py         forecasts for paddocks held out of training, 5 folds grouped by farm (Figure 10,
+    run_alpha_curve.py     validation and test R2 against the loss weight alpha (Figure 10, Table B.3)
+    run_scalability.py     tuning time for 15 to 94 paddocks (Figure 11)
+    run_holdout.py         forecasts for paddocks held out of training, 5 folds grouped by farm (Figure 12,
                            Table C.1): Bio-GRU, the baselines trained across paddocks, and the GRU-only
                            ablation variant
     run_arimax.py          ARIMA and ARIMAX, one model per paddock (rows of Tables 4-6)
     run_bootstrap.py       paired bootstrap across paddocks for the difference in R2 between Bio-GRU and
-                           each baseline
+                           each baseline (Figure 5, Table D.1)
     modvege/model.py       Modvege (daily simulation of the biomass compartments)
     modvege/simulate.py    continuous simulation and 15-day forecasts for one paddock
     modvege/calibrate.py   per-paddock calibration on the training period (Table 10)
     modvege/export.py      Modvege forecasts, variables and parameters used by the other scripts
-    plots.py               figures of the paper (forecast windows, temporal curves, sensitivity, alpha,
-                           scalability, hold-out)
+    plots.py               figures of the paper, in their order (Figure 3 is a diagram)
     results.ipynb          tables and figures of the paper in their order, then other results; read from results/
     data/                  paddock data (see data/README.md)
     results/               output of the scripts; results/tuning/ holds every trial of every search
