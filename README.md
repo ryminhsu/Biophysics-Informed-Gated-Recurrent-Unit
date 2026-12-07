@@ -109,7 +109,6 @@ settings are those of Bio-GRU. `run_arimax.py` selects the order of ARIMA and AR
 ## Running
 
     python run_comparison.py --dataset D3
-    python run_forecasts.py --dataset D3
     python run_ablation.py --dataset D3
     python run_sensitivity.py --dataset D3
     python run_alpha_curve.py --dataset D2
@@ -117,6 +116,7 @@ settings are those of Bio-GRU. `run_arimax.py` selects the order of ARIMA and AR
     python run_holdout.py --dataset D3
     python run_arimax.py --dataset D3      # needs statsmodels
     python run_bootstrap.py --dataset D3   # after run_comparison.py and run_arimax.py
+    python run_forecasts.py --dataset D3   # after run_comparison.py and run_arimax.py
 
 Each script writes a CSV to `results/`; `results.ipynb` shows them table by table and figure by figure, in the order of the paper. Every model is
 trained 10 times and tables give the mean ± SD over the runs. Run k uses seed 42 + k for all models, so

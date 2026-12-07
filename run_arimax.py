@@ -30,7 +30,7 @@ SPACE = {'p': (0, 5), 'd': (0, 1), 'q': (0, 5)}   # (0, 1, 0) is the last observ
 
 
 def paddock_forecasts(group, cfg, order, exogenous):
-    """One-step forecasts of one paddock for the validation and test periods, in kg DM/ha."""
+    """One-step forecasts of one paddock for the training, validation and test periods, in kg DM/ha."""
     group = group.sort_values('OBSERVATION_DATE').reset_index(drop=True)
     dates = group['OBSERVATION_DATE']
     in_train = date_mask(dates, *cfg['train']).values
@@ -51,7 +51,7 @@ def paddock_forecasts(group, cfg, order, exogenous):
 
     lo, hi = scaler.data_min_[0], scaler.data_max_[0]
     out = {'paddock': group['PADDOCK_ID'].iloc[0]}
-    for split in ('val', 'test'):
+    for split in ('train', 'val', 'test'):
         m = date_mask(dates, *cfg[split]).values
         out[split] = (minmax_inverse(y[m], lo, hi), minmax_inverse(pred[m], lo, hi), dates[m].values)
     return out

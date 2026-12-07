@@ -11,6 +11,11 @@ MODEL_STYLES = {
     'Bio-GRU': {'color': '#2E86C1', 'linewidth': 1.8, 'linestyle': '-', 'alpha': 1.0},
     'Modvege': {'color': '#EAB308', 'linewidth': 1.6, 'linestyle': '--', 'alpha': 0.95},
     'GC-LSTM': {'color': '#10B981', 'linewidth': 1.3, 'linestyle': '-', 'alpha': 0.85},
+    'BI-LSTM': {'color': '#10B981', 'linewidth': 1.3, 'linestyle': '-', 'alpha': 0.85},
+    'RNN-TCN': {'color': '#10B981', 'linewidth': 1.3, 'linestyle': '-', 'alpha': 0.85},
+    '1D-CNN': {'color': '#10B981', 'linewidth': 1.3, 'linestyle': '-', 'alpha': 0.85},
+    'ARIMA': {'color': '#7C3AED', 'linewidth': 1.2, 'linestyle': '-.', 'alpha': 0.9},
+    'ARIMAX': {'color': '#7C3AED', 'linewidth': 1.2, 'linestyle': '-.', 'alpha': 0.9},
     'XGBoost': {'color': '#B91C1C', 'linewidth': 1.0, 'linestyle': '-', 'alpha': 0.85},
     'Linear Regression': {'color': '#B91C1C', 'linewidth': 1.1, 'linestyle': '-', 'alpha': 0.7},
     'Random Forest': {'color': '#B91C1C', 'linewidth': 1.0, 'linestyle': '-', 'alpha': 0.85},
@@ -340,9 +345,10 @@ def bootstrap_box(resamples=10000, dpi=100, save=None):
         _finish(fig, save)
 
 
-def temporal_curves(dataset, dpi=100, save=None):
-    """Figures 6-8: forecasts for the best, median and worst paddock (test R2 of Bio-GRU)."""
-    f = pd.read_csv(f'results/forecasts_{dataset}.csv', parse_dates=['OBSERVATION_DATE'])
+def temporal_curves(dataset, dpi=100, save=None, path=None, scores=True):
+    """Figures 6-8: forecasts for the best, median and worst paddock (test R2 of Bio-GRU).
+    path: forecast file (default results/forecasts_<dataset>.csv); scores=False leaves the R2 out of the titles."""
+    f = pd.read_csv(path or f'results/forecasts_{dataset}.csv', parse_dates=['OBSERVATION_DATE'])
     models = ['Modvege'] + [m for m in f.columns[4:] if m != 'Modvege']
     cutoff = pd.Timestamp(configs.DATASETS[dataset]['test'][0][0] + 1, 2, 1)
 
@@ -375,8 +381,10 @@ def temporal_curves(dataset, dpi=100, save=None):
         ax.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
         ax.tick_params(axis='x', rotation=90, labelsize=10, colors='#4A4A4A')
         ax.tick_params(axis='y', labelsize=11, colors='#4A4A4A')
-        scores = ', '.join(f"{m}: {r2_score(t['Observed'], t[m]):.3f}" for m in models)
-        ax.set_title(f'{title}: [Test $R^2$] {scores}', fontsize=11, fontweight='bold', color='#1D3557', pad=10)
+        if scores:
+            text = ', '.join(f"{m}: {r2_score(t['Observed'], t[m]):.3f}" for m in models)
+            title = f'{title}: [Test $R^2$] {text}'
+        ax.set_title(title, fontsize=11 if scores else 13, fontweight='bold', color='#1D3557', pad=10)
         ax.set_ylabel('AGB Value', fontsize=11, fontweight='bold', color='#1D3557', labelpad=8)
         ax.grid(True, linestyle=':', alpha=0.6, color='#CCCCCC')
         for spine in ['top', 'right']:
