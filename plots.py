@@ -538,8 +538,8 @@ def scalability(dataset='D3', dpi=100, save=None):
 
 
 def holdout(dpi=100, save=None):
-    """Figure 12: test R2 of Bio-GRU and the baselines on paddocks seen in training (main experiment) and on paddocks
-    unseen in training (held out by five-fold cross-validation grouped by farm)."""
+    """Figure 12: test R2 of Bio-GRU and the baselines trained on all paddocks (main results) and in five-fold
+    cross-validation grouped by farm, where each paddock is forecast by a model trained on the other four folds."""
     order = ['Bio-GRU', 'RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost',
              'Bootstrapped Bagging']
     mean = lambda cell: float(str(cell).split(' ')[0])
@@ -569,9 +569,9 @@ def holdout(dpi=100, save=None):
         axes[0].set_yticklabels(order, fontsize=13)
         axes[0].get_yticklabels()[0].set_fontweight('bold')
         handles = [plt.Line2D([], [], marker='o', linestyle='', markersize=8.5, markerfacecolor='white',
-                              markeredgecolor='#64748B', markeredgewidth=2, label='Paddocks seen in training'),
+                              markeredgecolor='#64748B', markeredgewidth=2, label='Trained on all paddocks'),
                    plt.Line2D([], [], marker='o', linestyle='', markersize=8.5, color='#64748B',
-                              label='Paddocks unseen in training')]
+                              label='Five-fold CV by farm')]
         fig.legend(handles=handles, loc='lower center', ncol=2, fontsize=12.5, frameon=False,
                    bbox_to_anchor=(0.5, 0.0))
         plt.tight_layout(rect=(0, 0.06, 1, 1))
