@@ -538,10 +538,10 @@ def scalability(dataset='D3', dpi=100, save=None):
 
 
 def holdout(dpi=100, save=None):
-    """Figure 12: test R2 of Bio-GRU, the baselines and the GRU-only ablation variant when all paddocks are in training
-    (main experiment) and when the forecast paddocks are held out (5 folds over farms)."""
+    """Figure 12: test R2 of Bio-GRU and the baselines on paddocks seen in training (main experiment) and on paddocks
+    unseen in training (held out by five-fold cross-validation grouped by farm)."""
     order = ['Bio-GRU', 'RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost',
-             'Bootstrapped Bagging', 'GRU only']   # last row: ablation variant, not a baseline
+             'Bootstrapped Bagging']
     mean = lambda cell: float(str(cell).split(' ')[0])
     with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
                                                                       'axes.edgecolor': '#D3D3D3'}):
@@ -549,7 +549,6 @@ def holdout(dpi=100, save=None):
         y = np.arange(len(order))[::-1]
         for ax, (name, cfg), tag in zip(axes, configs.DATASETS.items(), 'ABC'):
             seen = pd.read_csv(f'results/comparison_{name}.csv').set_index('Model')['R2'].map(mean)
-            seen['GRU only'] = mean(pd.read_csv(f'results/ablation_{name}.csv')['R2'].iloc[1])
             held = pd.read_csv(f'results/holdout_{name}.csv').set_index('Model')['R2'].map(mean)
             for yi, m in zip(y, order):
                 colour = '#2E86C1' if m == 'Bio-GRU' else '#64748B'
@@ -566,14 +565,13 @@ def holdout(dpi=100, save=None):
             ax.tick_params(labelsize=12)
             ax.xaxis.set_major_locator(plt.MaxNLocator(5))
             ax.grid(axis='y', visible=False)
-            ax.axhline(0.5, color='#94A3B8', linestyle='--', linewidth=1.0, zorder=1)
         axes[0].set_yticks(y)
-        axes[0].set_yticklabels(order[:-1] + ['GRU only (ablation)'], fontsize=13)
+        axes[0].set_yticklabels(order, fontsize=13)
         axes[0].get_yticklabels()[0].set_fontweight('bold')
         handles = [plt.Line2D([], [], marker='o', linestyle='', markersize=8.5, markerfacecolor='white',
-                              markeredgecolor='#64748B', markeredgewidth=2, label='Paddock included in training (main experiment)'),
+                              markeredgecolor='#64748B', markeredgewidth=2, label='Paddocks seen in training'),
                    plt.Line2D([], [], marker='o', linestyle='', markersize=8.5, color='#64748B',
-                              label='Paddock held out')]
+                              label='Paddocks unseen in training')]
         fig.legend(handles=handles, loc='lower center', ncol=2, fontsize=12.5, frameon=False,
                    bbox_to_anchor=(0.5, 0.0))
         plt.tight_layout(rect=(0, 0.06, 1, 1))
