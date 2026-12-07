@@ -138,6 +138,7 @@ the observed daily weather.
 
 `results/modvege_calibration_<dataset>.csv` holds the calibrated parameters and the calibration time per paddock
 and number of trials. `modvege.export` writes the Modvege files in `data/` and `results/modvege_budgets_D3.csv`
-(Table 10). The 2,400-trial calibration is used: it has the highest validation R² on D3. The Modvege row of
+(Table 10). The 1,200-trial calibration is used: it has the highest validation R² on D3. The Modvege row of
 Tables 4-6, the inputs of GC-LSTM and the starting values of Bio-GRU-C come from these files. Calibrating one
-dataset takes about 15 hours of computation at 2,400 trials (8 paddocks in parallel: about 2 hours).
+dataset takes about 7 hours of computation at 1,200 trials and 16 hours at 2,400 trials (8 paddocks in
+parallel: about 1 and 2 hours).

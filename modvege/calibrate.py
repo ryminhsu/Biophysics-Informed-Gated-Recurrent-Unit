@@ -43,7 +43,7 @@ def sample(trial):
         'percentLAM': trial.suggest_float('percentLAM', 0.58, 0.78, step=0.01),
         'K_DV': trial.suggest_float('K_DV', 0.001, 0.004, step=0.0001),
         'KI_DV': trial.suggest_float('KI_DV', 0.0005, 0.004, step=0.0001),
-        'RUEmax': trial.suggest_float('RUEmax', 1.0, 3.0, step=0.01),
+        'RUEmax': trial.suggest_float('RUEmax', 1.0, 3.5, step=0.01),
         'gammaGV': trial.suggest_float('gammaGV', 0.2, 0.6, step=0.01),
     }
 

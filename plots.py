@@ -16,7 +16,7 @@ MODEL_STYLES = {
     'Random Forest': {'color': '#B91C1C', 'linewidth': 1.0, 'linestyle': '-', 'alpha': 0.85},
     'Bootstrapped Bagging': {'color': '#B91C1C', 'linewidth': 1.0, 'linestyle': '-', 'alpha': 0.85},
 }
-PERIODS = {'train': ('Train', '#F1F5F9', '#475569'), 'val': ('Valid', '#E0F2FE', '#0369A1'),
+PERIODS = {'train': ('Training', '#F1F5F9', '#475569'), 'val': ('Validation', '#E0F2FE', '#0369A1'),
            'test': ('Test', '#FEF3C7', '#B45309')}
 PARAM_LABELS = {
     'lookback': r'$W$', 'alpha': r'$\alpha$', 'eta': r'$\eta$', 'eta_bio': r'$\eta_{\mathrm{bio}}$',
@@ -181,7 +181,7 @@ def annual_climate(dpi=100, save=None):
 
 
 def forecast_windows(dataset='D3', dpi=100, save=None):
-    """Figure 4: input windows and targets of the forecasts around the start of the test period (one paddock)."""
+    """Figure 4: temporal windows and targets of the forecasts around the start of the test period (one paddock)."""
     from matplotlib.patches import FancyBboxPatch
     from biogru.data import date_mask
     cfg = configs.DATASETS[dataset]
@@ -232,7 +232,7 @@ def forecast_windows(dataset='D3', dpi=100, save=None):
         for spine in ax.spines.values():
             spine.set_visible(False)
         handles = [plt.Line2D([], [], marker='s', linestyle='', markersize=12, color='#64748B',
-                              label=f'Input window ($W$ = {w} observations: AGB and climate)'),
+                              label=f'Temporal window (size $W$ = {w}: AGB and climate)'),
                    plt.Line2D([], [], marker='s', linestyle='', markersize=12, color='#2E86C1',
                               label='Target: AGB at the next observation date')]
         fig.legend(handles=handles, loc='lower center', ncol=2, fontsize=12, frameon=False, bbox_to_anchor=(0.5, -0.02))
@@ -284,6 +284,59 @@ def bootstrap_forest(dpi=100, save=None):
                    plt.Line2D([], [], color='#475569', linewidth=1.3, alpha=0.6, label='95% interval, farms resampled')]
         fig.legend(handles=handles, loc='lower center', ncol=3, fontsize=11.5, frameon=False, bbox_to_anchor=(0.5, -0.01))
         plt.tight_layout(rect=(0, 0.11, 1, 1))
+        _finish(fig, save)
+
+
+def bootstrap_box(resamples=10000, dpi=100, save=None):
+    """Figure 5: boxplots of the difference in test R2 between Bio-GRU and each baseline over the paddock
+    resamples of run_bootstrap.py (same seed); box: quartiles, line: median, whiskers: 95 % interval."""
+    import run_bootstrap
+    order = ['GC-LSTM', 'RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost',
+             'Bootstrapped Bagging', 'ARIMA', 'ARIMAX', 'Modvege']
+    above, around, below = '#2E86C1', '#64748B', '#B45309'
+    with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
+                                                                      'axes.edgecolor': '#D3D3D3'}):
+        fig, axes = plt.subplots(1, 3, figsize=(11, 5.0), dpi=dpi, sharey=True)
+        y = np.arange(len(order))[::-1]
+        for ax, (name, cfg), tag in zip(axes, configs.DATASETS.items(), 'ABC'):
+            errors = pd.read_csv(f'results/paddock_errors_{name}.csv')
+            k = len(errors)
+            counts = np.random.default_rng(42).multinomial(k, np.full(k, 1 / k), size=resamples).astype(float)
+            d = run_bootstrap.differences(errors, counts)[order]
+            lo, hi = d.quantile(0.025), d.quantile(0.975)
+            colours = [above if lo[m] > 0 else below if hi[m] < 0 else around for m in order]
+            bp = ax.boxplot([d[m].values for m in order], positions=y, vert=False, whis=(2.5, 97.5),
+                            showfliers=False, widths=0.55, patch_artist=True, zorder=4)
+            for i, c in enumerate(colours):
+                bp['boxes'][i].set(facecolor=c, edgecolor=c, alpha=0.85)
+                bp['medians'][i].set(color='white', linewidth=1.6)
+                for part in ('whiskers', 'caps'):
+                    for line in bp[part][2 * i:2 * i + 2]:
+                        line.set(color=c, linewidth=1.4)
+            highs = np.sort(hi.values)
+            right = 1.2 * highs[-2] if highs[-1] > 1.35 * highs[-2] else 1.08 * highs[-1]   # one very wide box is cut
+            left = min(lo.min(), 0) - 0.06 * right
+            for yi, m, c in zip(y, order, colours):
+                if hi[m] > right:
+                    ax.annotate('', (right, yi), (right - 0.07 * (right - left), yi), zorder=6,
+                                arrowprops=dict(arrowstyle='->', color=c, linewidth=1.6))
+            ax.axvline(0, color='#1D3557', linewidth=1.4, zorder=2)
+            for edge in (6.5, 2.5, 0.5):   # deep learning | traditional ML | statistical | biophysical
+                ax.axhline(edge, color='#CBD5E1', linewidth=0.8, zorder=1)
+            ax.set_xlim(left, right)
+            ax.set_ylim(-0.6, len(order) - 0.4)
+            ax.set_title(f"({tag}) {name} (Test {cfg['test'][0][0]})", fontsize=14, fontweight='bold', pad=8)
+            ax.set_xlabel(r'$\Delta R^2$ (Bio-GRU $-$ baseline)', fontsize=13, labelpad=6)
+            ax.tick_params(labelsize=12)
+            ax.xaxis.set_major_locator(plt.MaxNLocator(5))
+            ax.grid(axis='y', visible=False)
+        axes[0].set_yticks(y)
+        axes[0].set_yticklabels(order, fontsize=13)
+        handles = [plt.Rectangle((0, 0), 1, 1, color=above, label='Bio-GRU more accurate'),
+                   plt.Rectangle((0, 0), 1, 1, color=around, label='Interval includes 0'),
+                   plt.Rectangle((0, 0), 1, 1, color=below, label='Baseline more accurate')]
+        fig.legend(handles=handles, loc='lower center', ncol=3, fontsize=11.5, frameon=False, bbox_to_anchor=(0.5, -0.01))
+        plt.tight_layout(rect=(0, 0.07, 1, 1))
         _finish(fig, save)
 
 

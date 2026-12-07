@@ -15,7 +15,7 @@ from .calibrate import as_list
 from .model import model_eval
 from .simulate import TEST_YEAR, TRAIN_END, VARS, forecast, load_daily
 
-TRIALS = 2400          # highest validation R2 of the forecasts on D3
+TRIALS = 1200          # highest validation R2 of the forecasts on D3
 SETUP = ['PADDOCK_ID', 'Trials', 'Best trial', 'Seconds']
 
 
