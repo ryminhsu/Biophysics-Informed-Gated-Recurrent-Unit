@@ -2,11 +2,11 @@
 
 Optuna (TPE, seed 42) searches the parameters that maximise R2 between the continuous simulation and GREEN.
 The best parameters after each number of trials in BUDGETS are kept, with the time used up to that trial, so
-one study gives the calibration for every budget. Results per paddock are written to modvege/out/<dataset>/
+one study gives the calibration for every budget. Results per paddock are written to baselines/modvege/out/<dataset>/
 and collected in results/modvege_calibration_<dataset>.csv.
 
-    python -m modvege.calibrate D3                      # 3,600 trials, records at 170 / 1,200 / 2,400 / 3,600
-    python -m modvege.calibrate D1 --max-trials 2400
+    python -m baselines.modvege.calibrate D3                      # 3,600 trials, records at 170 / 1,200 / 2,400 / 3,600
+    python -m baselines.modvege.calibrate D1 --max-trials 2400
 """
 import argparse
 import json
@@ -90,7 +90,7 @@ if __name__ == '__main__':
 
     data = load_daily()
     data = data[data['DATE'].dt.year <= TEST_YEAR[args.dataset]]
-    out_dir = Path('modvege/out') / args.dataset
+    out_dir = Path('baselines/modvege/out') / args.dataset
     out_dir.mkdir(parents=True, exist_ok=True)
     groups = {pid: g.reset_index(drop=True) for pid, g in data.groupby('PADDOCK_ID')}
     rows = Parallel(n_jobs=args.jobs)(delayed(calibrate)(pid, g, args.dataset, out_dir, budgets)

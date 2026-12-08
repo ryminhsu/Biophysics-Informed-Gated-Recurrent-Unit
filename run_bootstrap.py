@@ -17,8 +17,8 @@ import numpy as np
 import pandas as pd
 
 import configs
-from biogru.data import date_mask
-from biogru.experiment import modvege_agb, run, tables
+from pipeline.data import date_mask
+from pipeline.experiment import modvege_agb, run, tables
 
 TRAINED = ['Bio-GRU', 'GC-LSTM', 'RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost',
            'Bootstrapped Bagging']

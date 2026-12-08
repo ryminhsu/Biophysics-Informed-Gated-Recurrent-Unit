@@ -1,16 +1,16 @@
 """Forecasts for the temporal curves (Figures 6-8): Bio-GRU, Modvege, GC-LSTM (Modvege-calibrated inputs) and the
 most accurate of the remaining baselines in the test year (by test R2 in results/comparison_<dataset>.csv and
 results/arimax_<dataset>.csv). Deep and ML models: run with seed 42. ARIMA / ARIMAX: coefficients fitted on the
-training period with the selected order, one-step forecasts in all three periods (run_arimax.py)."""
+training period with the selected order, one-step forecasts in all three periods (baselines/arima.py)."""
 import argparse
 import json
 
 import pandas as pd
 
 import configs
-from biogru.data import load_data
-from biogru.experiment import forecasts, modvege_agb, tables
-from run_arimax import forecast_all
+from baselines.arima import forecast_all
+from pipeline.data import load_data
+from pipeline.experiment import forecasts, modvege_agb, tables
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--dataset', choices=configs.DATASETS, default='D3')

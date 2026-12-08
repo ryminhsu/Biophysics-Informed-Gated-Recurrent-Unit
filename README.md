@@ -16,37 +16,45 @@ table and estimated by backpropagation together with the network. At forecast ti
 
 ## Layout
 
-    biogru/modvege.py      Modvege equations (LAI, light, temperature and seasonal factors)
-    biogru/models.py       Bio-GRU, GRU, bounds of the look-up table parameters
-    biogru/loss.py         the loss above
-    biogru/data.py         loading, paddock-wise scaling, windows
-    biogru/train.py        training loop, metrics
-    biogru/baselines.py    GC-LSTM, RNN-TCN, 1D-CNN, BI-LSTM
-    biogru/experiment.py   repeated runs of one model on one dataset
-    configs.py             periods and selected settings of D1, D2, D3
-    search_spaces.json     search space of every tuned model
-    tune.py                hyperparameter selection on the validation year
-    run_comparison.py      Bio-GRU against the baselines (Tables 6-8)
-    run_forecasts.py       forecasts for the temporal curves (Figures 6-8)
-    run_ablation.py        ablation of Bio-GRU components (Tables 9-11)
-    run_sensitivity.py     sensitivity to hyperparameters and to the look-up table starting values (Figure 9,
-                           Tables S2 and S3 of the Supplementary Material)
-    run_alpha_curve.py     validation and test R2 against the loss weight alpha (Figure B.12, Table S5)
-    run_scalability.py     tuning time for 15 to 94 paddocks (Figure 10)
-    run_holdout.py         forecasts for paddocks held out of training, 5 folds grouped by farm (Figure 11,
-                           Table S4): Bio-GRU, the baselines trained across paddocks, and the GRU-only
-                           ablation variant
-    run_arimax.py          ARIMA and ARIMAX, one model per paddock (rows of Tables 6-8)
-    run_bootstrap.py       paired bootstrap across paddocks for the difference in R2 between Bio-GRU and
-                           each baseline (Figure 5, Table S6)
-    modvege/model.py       Modvege (daily simulation of the biomass compartments)
-    modvege/simulate.py    continuous simulation and 15-day forecasts for one paddock
-    modvege/calibrate.py   per-paddock calibration on the training period (Table 12)
-    modvege/export.py      Modvege forecasts, variables and parameters used by the other scripts
-    plots.py               figures of the paper, in their order (Figure 2 is a diagram)
-    results.ipynb          tables and figures of the paper in their order, then other results; read from results/
-    data/                  paddock data (see data/README.md)
-    results/               output of the scripts; results/tuning/ holds every trial of every search
+The proposed model, the baselines and the code shared by all models are separate packages; the scripts at the
+top level produce the tables and figures.
+
+    biogru/                    the proposed model
+        equations.py           Modvege equations embedded in the loss (LAI, light, temperature and seasonal factors)
+        models.py              Bio-GRU with its look-up table, the plain GRU, bounds of the look-up table parameters
+        loss.py                the loss above
+    baselines/
+        deep.py                GC-LSTM, RNN-TCN, 1D-CNN, BI-LSTM
+        classical.py           Linear Regression, Random Forest, XGBoost, Bootstrapped Bagging
+        arima.py               ARIMA and ARIMAX, one model per paddock
+        modvege/model.py       Modvege (daily simulation of the biomass compartments)
+        modvege/simulate.py    continuous simulation and 15-day forecasts for one paddock
+        modvege/calibrate.py   per-paddock calibration on the training period (Table 12)
+        modvege/export.py      Modvege forecasts, variables and parameters used by the other scripts
+    pipeline/                  shared by all models
+        data.py                loading, paddock-wise scaling, windows
+        train.py               training loop, metrics
+        experiment.py          repeated runs of one model on one dataset
+    configs.py                 periods and selected settings of D1, D2, D3
+    search_spaces.json         search space of every tuned model
+    tune.py                    hyperparameter selection on the validation year
+    run_comparison.py          Bio-GRU against the baselines (Tables 6-8)
+    run_arimax.py              ARIMA and ARIMAX (rows of Tables 6-8)
+    run_bootstrap.py           paired bootstrap across paddocks for the difference in R2 between Bio-GRU and
+                               each baseline (Figure 5, Table S6)
+    run_forecasts.py           forecasts for the temporal curves (Figures 6-8)
+    run_ablation.py            ablation of Bio-GRU components (Tables 9-11)
+    run_sensitivity.py         sensitivity to hyperparameters and to the look-up table starting values (Figure 9,
+                               Tables S2 and S3 of the Supplementary Material)
+    run_scalability.py         tuning time for 15 to 94 paddocks (Figure 10)
+    run_holdout.py             forecasts for paddocks held out of training, 5 folds grouped by farm (Figure 11,
+                               Table S4): Bio-GRU, the baselines trained across paddocks, and the GRU-only
+                               ablation variant
+    run_alpha_curve.py         validation and test R2 against the loss weight alpha (Figure B.12, Table S5)
+    plots.py                   figures of the paper, in their order (Figure 2 is a diagram)
+    results.ipynb              tables and figures of the paper in their order, then other results; read from results/
+    data/                      paddock data (see data/README.md)
+    results/                   output of the scripts; results/tuning/ holds every trial of every search
 
 ## Notation
 
@@ -76,8 +84,10 @@ Names in the code follow the paper. Look-up table parameters are named by the su
 
     pip install -r requirements.txt
 
-Tested with Python 3.12, PyTorch 2.11, scikit-learn 1.8.0, XGBoost 3.0.3, Optuna 4.8.0 and statsmodels 0.15.0
-on macOS (CPU).
+`requirements.txt` pins the versions used for the files in `results/` (Python 3.12, PyTorch 2.11.0,
+scikit-learn 1.8.0, XGBoost 3.0.3, Optuna 4.8.0, statsmodels 0.15.0; macOS, CPU). The scripts also run with
+newer versions of PyTorch, NumPy and pandas, where the results of some baselines differ in the third decimal.
+Run all commands from the root of the repository.
 
 ## Data
 
@@ -101,7 +111,7 @@ Three datasets share the paddocks and differ in their periods:
 The window length and the learning rate are fixed per dataset for all models. `results/tuning/` keeps every
 trial, the five candidates and the selected setting of each search; `configs.py` holds the selected settings.
 Bio-GRU-C is Bio-GRU with the look-up table started from the per-paddock Modvege calibration; all other
-settings are those of Bio-GRU. `run_arimax.py` selects the order of ARIMA and ARIMAX with the same 120 trials
+settings are those of Bio-GRU. `baselines/arima.py` selects the order of ARIMA and ARIMAX with the same 120 trials
 (step 2 is not needed for a deterministic model).
 
     python tune.py --dataset D3 --model "Bio-GRU"
@@ -109,16 +119,17 @@ settings are those of Bio-GRU. `run_arimax.py` selects the order of ARIMA and AR
 ## Running
 
     python run_comparison.py --dataset D3
-    python run_ablation.py --dataset D3
-    python run_sensitivity.py --dataset D3
-    python run_alpha_curve.py --dataset D2
-    python run_scalability.py
-    python run_holdout.py --dataset D3
-    python run_arimax.py --dataset D3      # needs statsmodels
+    python run_arimax.py --dataset D3      # after run_comparison.py
     python run_bootstrap.py --dataset D3   # after run_comparison.py and run_arimax.py
     python run_forecasts.py --dataset D3   # after run_comparison.py and run_arimax.py
+    python run_ablation.py --dataset D3
+    python run_sensitivity.py --dataset D3
+    python run_scalability.py
+    python run_holdout.py --dataset D3
+    python run_alpha_curve.py --dataset D2
 
-Each script writes a CSV to `results/`; `results.ipynb` shows them table by table and figure by figure, in the order of the paper. Every model is
+Each script writes a CSV to `results/`; `results.ipynb` shows them table by table and figure by figure, in the
+order of the paper (`jupyter nbconvert --to notebook --execute results.ipynb`). Every model is
 trained 10 times and tables give the mean ± SD over the runs. Run k uses seed 42 + k for all models, so
 runs are paired across models. Scalers are fitted on the training period, the weights of the epoch with
 the lowest validation loss are kept, and the test year is scored once after training.
@@ -131,14 +142,15 @@ then fixed and the model is run as a 15-day forecaster: at every observation dat
 vegetative biomass is replaced by the observed GREEN and the model runs to the next observation date with
 the observed daily weather.
 
-    python -m modvege.calibrate D3                      # 3,600 trials per paddock, records at 170 / 1,200 / 2,400 / 3,600
-    python -m modvege.calibrate D1 --max-trials 2400    # records at 170 / 1,200 / 2,400
-    python -m modvege.calibrate D2 --max-trials 2400
-    python -m modvege.export
+    python -m baselines.modvege.calibrate D3                      # 3,600 trials per paddock
+    python -m baselines.modvege.calibrate D1 --max-trials 2400
+    python -m baselines.modvege.calibrate D2 --max-trials 2400
+    python -m baselines.modvege.export
 
+The calibration records the best parameters after 170, 1,200, 2,400 and 3,600 trials.
 `results/modvege_calibration_<dataset>.csv` holds the calibrated parameters and the calibration time per paddock
-and number of trials. `modvege.export` writes the Modvege files in `data/` and `results/modvege_budgets_D3.csv`
-(Table 12). The 1,200-trial calibration is used for all three datasets: it has the highest validation R² on D3.
+and number of trials. `baselines.modvege.export` writes the Modvege files in `data/` and
+`results/modvege_budgets_D3.csv` (Table 12). The 1,200-trial calibration is used for all three datasets: it has the highest validation R² on D3.
 The Modvege row of Tables 6-8, the inputs of GC-LSTM and the starting values of Bio-GRU-C come from these files. Calibrating one
 dataset takes about 7 hours of computation at 1,200 trials and 16 hours at 2,400 trials (8 paddocks in
 parallel: about 1 and 2 hours).

@@ -6,7 +6,7 @@ import pandas as pd
 from scipy.stats import ttest_rel
 
 import configs
-from biogru.experiment import modvege_scores, run, summary
+from pipeline.experiment import modvege_scores, run, summary
 
 BASELINES = ['GC-LSTM', 'RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost',
              'Bootstrapped Bagging']

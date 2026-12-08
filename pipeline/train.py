@@ -8,9 +8,10 @@ import torch.nn as nn
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from torch.utils.data import DataLoader, TensorDataset
 
+from biogru.loss import biophysics_loss
+from biogru.models import BioGRU
+
 from .data import minmax_inverse
-from .loss import biophysics_loss
-from .models import BioGRU
 
 
 def set_seed(seed=42):

@@ -4,7 +4,7 @@ import argparse
 import pandas as pd
 
 import configs
-from biogru.experiment import run, summary
+from pipeline.experiment import run, summary
 
 VARIANTS = [
     ('Bio-GRU (complete)', 'Bio-GRU', {}),

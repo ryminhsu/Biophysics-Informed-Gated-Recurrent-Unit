@@ -4,11 +4,11 @@ The time covers the whole selection: 120 Optuna trials and the 10-seed re-run of
 The ten runs of the selected setting are the final model, so no further training is timed.
 Run on an idle machine. The Modvege time is the sum of the per-paddock calibration times of the first n paddocks
 (sorted by PADDOCK_ID) in results/modvege_calibration_D3.csv, with the selected number of trials
-(modvege.export.TRIALS) and with 170 trials.
+(baselines.modvege.export.TRIALS) and with 170 trials.
 """
 import pandas as pd
 
-from modvege.export import TRIALS
+from baselines.modvege.export import TRIALS
 from tune import tune
 
 PADDOCKS = [15, 30, 45, 60, 75, 94]

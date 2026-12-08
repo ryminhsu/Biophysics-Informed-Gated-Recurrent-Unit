@@ -145,7 +145,7 @@ def annual_climate(dpi=100, save=None):
 def forecast_windows(dataset='D3', dpi=100, save=None):
     """Figure 3: temporal windows and targets of the forecasts around the start of the test period (one paddock)."""
     from matplotlib.patches import FancyBboxPatch
-    from biogru.data import date_mask
+    from pipeline.data import date_mask
     cfg = configs.DATASETS[dataset]
     w = cfg['lookback']
     obs = pd.read_csv('data/observations.csv', usecols=['PADDOCK_ID', 'OBSERVATION_DATE'], parse_dates=['OBSERVATION_DATE'])

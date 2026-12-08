@@ -12,7 +12,7 @@ import argparse
 import pandas as pd
 
 import configs
-from biogru.experiment import run_holdout, summary
+from pipeline.experiment import run_holdout, summary
 
 BASELINES = ['RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost', 'Bootstrapped Bagging']
 MODELS = ['Bio-GRU'] + BASELINES + ['GRU']

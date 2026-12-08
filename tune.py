@@ -14,8 +14,8 @@ import time
 import optuna
 
 import configs
-from biogru.experiment import run
 from biogru.models import DEFAULT_INIT
+from pipeline.experiment import run
 
 SPACES = json.load(open('search_spaces.json'))
 KEY = {'GC-LSTM': 'gc_lstm', 'BI-LSTM': 'bilstm', '1D-CNN': 'cnn', 'XGBoost': 'xgb', 'Random Forest': 'rf'}

@@ -9,9 +9,9 @@ import argparse
 import pandas as pd
 
 import configs
-from biogru.data import AVG15, get_eval_data, load_data
-from biogru.experiment import tables, train_one
-from biogru.train import evaluate
+from pipeline.data import AVG15, get_eval_data, load_data
+from pipeline.experiment import tables, train_one
+from pipeline.train import evaluate
 
 ALPHAS = [0.1, 0.3, 0.5, 0.7, 0.9, 1.0]
 

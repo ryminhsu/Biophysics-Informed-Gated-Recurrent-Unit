@@ -5,6 +5,8 @@ import torch
 import torch.nn as nn
 from torch.nn.utils import weight_norm
 
+NAMES = ('GC-LSTM', 'RNN-TCN', '1D-CNN', 'BI-LSTM')
+
 
 # Bi-LSTM, after Joshi et al. (2025), Frontiers in Plant Science 15, 1491493.
 class BiLSTM(nn.Module):
@@ -209,3 +211,16 @@ class RNN_TCN(nn.Module):
         out, _ = self.lstm(x)
         out = self.tcn(out.transpose(1, 2))
         return self.fc_block(self.flatten(self.pool(out))), None
+
+
+def build(name, cfg, input_dim):
+    """Network `name` with the settings selected for dataset `cfg`."""
+    if name == 'BI-LSTM':
+        return BiLSTM(input_size=input_dim, forecast=1, **cfg['bilstm'])
+    if name == 'GC-LSTM':
+        return GC_LSTM(input_size=input_dim, forecast=1, **cfg['gc_lstm'])
+    if name == '1D-CNN':
+        return MultiChannelClimateCNN(in_channels=input_dim, forecast=1, **cfg['cnn'])
+    if name == 'RNN-TCN':
+        return RNN_TCN(in_features=input_dim, **cfg['rnn_tcn'])
+    raise ValueError(name)

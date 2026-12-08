@@ -3,20 +3,17 @@ import copy
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import BaggingRegressor, RandomForestRegressor
-from sklearn.linear_model import LinearRegression
-from sklearn.tree import DecisionTreeRegressor
-from xgboost import XGBRegressor
 
 import configs
-from .baselines import GC_LSTM, RNN_TCN, BiLSTM, MultiChannelClimateCNN
+from baselines import classical, deep
+from biogru.models import GRU, BioGRU
+
 from .data import (AVG15, MODVEGE_VARS, create_datasets, date_mask, get_eval_data, load_data, minmax_inverse,
                    read_tables)
-from .models import GRU, BioGRU
 from .train import evaluate, fit, metrics, predict, set_seed
 
-DEEP = ('Bio-GRU', 'Bio-GRU-C', 'GRU', 'GC-LSTM', 'RNN-TCN', '1D-CNN', 'BI-LSTM')
-CLASSIC = ('Linear Regression', 'Random Forest', 'XGBoost', 'Bootstrapped Bagging')
+DEEP = ('Bio-GRU', 'Bio-GRU-C', 'GRU') + deep.NAMES   # trained by pipeline.train.fit on input sequences
+CLASSIC = classical.NAMES                             # fitted on flattened windows
 
 _tables = None
 
@@ -37,24 +34,9 @@ def build(name, cfg, input_dim, n_paddocks, calibrated):
         return BioGRU(input_dim, n_paddocks, b['hidden_size'], b['dropout'], init=cfg['init'], paddock_init=calibrated)
     if name == 'GRU':
         return GRU(input_dim, cfg['biogru']['hidden_size'], cfg['biogru']['dropout'])
-    if name == 'BI-LSTM':
-        return BiLSTM(input_size=input_dim, forecast=1, **cfg['bilstm'])
-    if name == 'GC-LSTM':
-        return GC_LSTM(input_size=input_dim, forecast=1, **cfg['gc_lstm'])
-    if name == '1D-CNN':
-        return MultiChannelClimateCNN(in_channels=input_dim, forecast=1, **cfg['cnn'])
-    if name == 'RNN-TCN':
-        return RNN_TCN(in_features=input_dim, **cfg['rnn_tcn'])
-    if name == 'Linear Regression':
-        return LinearRegression()
-    if name == 'Random Forest':
-        return RandomForestRegressor(**cfg['rf'])
-    if name == 'XGBoost':
-        return XGBRegressor(**cfg['xgb'])
-    if name == 'Bootstrapped Bagging':
-        kw = dict(cfg['bagging'])
-        return BaggingRegressor(estimator=DecisionTreeRegressor(**kw.pop('tree')), **kw)
-    raise ValueError(name)
+    if name in deep.NAMES:
+        return deep.build(name, cfg, input_dim)
+    return classical.build(name, cfg)
 
 
 def run(name, cfg, runs=None, split='test', scaling='paddock', par_conversion=True, aggregated=True, forecasts=False,

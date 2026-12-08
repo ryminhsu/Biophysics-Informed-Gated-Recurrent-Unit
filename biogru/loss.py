@@ -1,10 +1,12 @@
 """Biophysics-informed loss: L = L_data + L_biop + alpha * L_match."""
+import numpy as np
 import torch
 import torch.nn as nn
 
-from .data import minmax_inverse, minmax_scale
+from pipeline.data import minmax_inverse, minmax_scale
+
+from .equations import fclai, fPARi, fT, fsea
 from .models import BOUNDS
-from .modvege import fclai, fPARi, fT, fsea
 
 DT = 15  # days between observations
 
@@ -16,8 +18,8 @@ def unscale_inputs(X, bp, paddocks):
         scaler = paddocks[bp[i, 0, -1].item()]['scaler']
         lo.append(scaler.data_min_)
         hi.append(scaler.data_max_)
-    lo = torch.tensor(lo, dtype=torch.float32, device=X.device).unsqueeze(1)
-    hi = torch.tensor(hi, dtype=torch.float32, device=X.device).unsqueeze(1)
+    lo = torch.tensor(np.array(lo), dtype=torch.float32, device=X.device).unsqueeze(1)
+    hi = torch.tensor(np.array(hi), dtype=torch.float32, device=X.device).unsqueeze(1)
 
     # column order: GREEN, DAILY_RAIN, MAX_TEMP, MIN_TEMP, RADIATION, ...
     agb = minmax_inverse(X[:, :, 0], lo[:, :, 0], hi[:, :, 0])

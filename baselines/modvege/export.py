@@ -6,7 +6,7 @@ data/modvege_variables.csv    Modvege variables of the re-initialised simulation
 data/modvege_agb.csv          15-day forecasts, one column per dataset (Modvege row of Tables 6-8)
 and results/modvege_budgets_D3.csv: calibration time and R2 of the forecasts for every budget on D3 (Table 12).
 
-    python -m modvege.export
+    python -m baselines.modvege.export
 """
 import pandas as pd
 from joblib import Parallel, delayed

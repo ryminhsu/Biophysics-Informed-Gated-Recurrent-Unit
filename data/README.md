@@ -16,7 +16,7 @@ File names are set in `configs.py`.
 The other columns are not used by the code.
 
 **`daily.csv`**: daily climate per paddock, 2018-2024 (`DAILY_RAIN`, `MAX_TEMP`, `MIN_TEMP`, `RH_TMAX`, `RH_TMIN`,
-`RADIATION`, `ET_TALL_CROP`), and `GREEN` on the observation dates. Input of Modvege (`modvege/`) and of
+`RADIATION`, `ET_TALL_CROP`), and `GREEN` on the observation dates. Input of Modvege (`baselines/modvege/`) and of
 Figures 1 and 4.
 
 **`modvege_parameters.csv`**: Modvege parameters calibrated per paddock on the training period, one row per

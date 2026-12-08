@@ -8,8 +8,8 @@ import numpy as np
 import pandas as pd
 
 import configs
-from biogru.experiment import run, summary
 from biogru.models import BOUNDS
+from pipeline.experiment import run, summary
 
 HYPER = {
     'lookback': [2, 4, 6, 8, 10, 12],
