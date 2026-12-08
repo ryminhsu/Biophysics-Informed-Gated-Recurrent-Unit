@@ -86,7 +86,8 @@ Names in the code follow the paper. Look-up table parameters are named by the su
 
 `requirements.txt` pins the versions used for the files in `results/` (Python 3.12, PyTorch 2.11.0,
 scikit-learn 1.8.0, XGBoost 3.0.3, Optuna 4.8.0, statsmodels 0.15.0; macOS, CPU). The scripts also run with
-newer versions of PyTorch, NumPy and pandas, where the results of some baselines differ in the third decimal.
+newer versions (tested with PyTorch 2.15, NumPy 2.5 and pandas 3.1); the results of Bio-GRU are then the same and
+those of RNN-TCN, 1D-CNN, Random Forest and XGBoost differ slightly (R² by less than 0.01).
 Run all commands from the root of the repository.
 
 ## Data
