@@ -3,7 +3,7 @@
 The periods of the dataset are kept: a model is trained and validated on the training paddocks and
 forecasts the test year of the held-out paddocks. Settings are those of the main experiment (no re-tuning).
 Models that are fitted to each paddock (Modvege, GC-LSTM, Bio-GRU-C, ARIMA, ARIMAX) are not run.
-'GRU only' is Bio-GRU without the biophysical constraints (the ablation variant of Tables 7-9), not a baseline.
+'GRU only' is Bio-GRU without the biophysical constraints (the ablation variant of Tables 9-11), not a baseline.
 Writes results/holdout_<dataset>.csv (mean and SD over runs), _runs.csv (every run) and _forecasts.csv
 (pooled forecasts, mean over runs).
 """

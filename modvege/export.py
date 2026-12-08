@@ -3,8 +3,8 @@
 Writes, for the calibration with TRIALS trials per paddock:
 data/modvege_parameters.csv   calibrated parameters per paddock and dataset (YEAR = test year)
 data/modvege_variables.csv    Modvege variables of the re-initialised simulation (inputs of GC-LSTM)
-data/modvege_agb.csv          15-day forecasts, one column per dataset (Modvege row of Tables 4-6)
-and results/modvege_budgets_D3.csv: calibration time and R2 of the forecasts for every budget on D3 (Table 10).
+data/modvege_agb.csv          15-day forecasts, one column per dataset (Modvege row of Tables 6-8)
+and results/modvege_budgets_D3.csv: calibration time and R2 of the forecasts for every budget on D3 (Table 12).
 
     python -m modvege.export
 """

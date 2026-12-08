@@ -1,6 +1,6 @@
-"""One-factor-at-a-time sensitivity of Bio-GRU (Appendix B): hyperparameters and +-20 % changes of the
-look-up table starting values. A changed starting value stays inside its search range (tuned values) or
-5 % of the range away from its bounds (other values)."""
+"""One-factor-at-a-time sensitivity of Bio-GRU (Figure 9, Tables S2 and S3 of the Supplementary Material):
+hyperparameters and +-20 % changes of the look-up table starting values. A changed starting value stays inside
+its search range (tuned values) or 5 % of the range away from its bounds (other values)."""
 import argparse
 import json
 

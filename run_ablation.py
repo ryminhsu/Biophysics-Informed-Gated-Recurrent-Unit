@@ -1,4 +1,4 @@
-"""Ablation of Bio-GRU components on one dataset (Tables 7-9)."""
+"""Ablation of Bio-GRU components on one dataset (Tables 9-11)."""
 import argparse
 
 import pandas as pd

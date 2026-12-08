@@ -26,24 +26,24 @@ table and estimated by backpropagation together with the network. At forecast ti
     configs.py             periods and selected settings of D1, D2, D3
     search_spaces.json     search space of every tuned model
     tune.py                hyperparameter selection on the validation year
-    run_comparison.py      Bio-GRU against the baselines (Tables 4-6)
+    run_comparison.py      Bio-GRU against the baselines (Tables 6-8)
     run_forecasts.py       forecasts for the temporal curves (Figures 6-8)
-    run_ablation.py        ablation of Bio-GRU components (Tables 7-9)
+    run_ablation.py        ablation of Bio-GRU components (Tables 9-11)
     run_sensitivity.py     sensitivity to hyperparameters and to the look-up table starting values (Figure 9,
-                           Appendix B)
-    run_alpha_curve.py     validation and test R2 against the loss weight alpha (Figure 10, Table B.3)
-    run_scalability.py     tuning time for 15 to 94 paddocks (Figure 11)
-    run_holdout.py         forecasts for paddocks held out of training, 5 folds grouped by farm (Figure 12,
-                           Table C.1): Bio-GRU, the baselines trained across paddocks, and the GRU-only
+                           Tables S2 and S3 of the Supplementary Material)
+    run_alpha_curve.py     validation and test R2 against the loss weight alpha (Figure B.12, Table B.15)
+    run_scalability.py     tuning time for 15 to 94 paddocks (Figure 10)
+    run_holdout.py         forecasts for paddocks held out of training, 5 folds grouped by farm (Figure 11,
+                           Table S4): Bio-GRU, the baselines trained across paddocks, and the GRU-only
                            ablation variant
-    run_arimax.py          ARIMA and ARIMAX, one model per paddock (rows of Tables 4-6)
+    run_arimax.py          ARIMA and ARIMAX, one model per paddock (rows of Tables 6-8)
     run_bootstrap.py       paired bootstrap across paddocks for the difference in R2 between Bio-GRU and
-                           each baseline (Figure 5, Table D.1)
+                           each baseline (Figure 5, Table C.16)
     modvege/model.py       Modvege (daily simulation of the biomass compartments)
     modvege/simulate.py    continuous simulation and 15-day forecasts for one paddock
-    modvege/calibrate.py   per-paddock calibration on the training period (Table 10)
+    modvege/calibrate.py   per-paddock calibration on the training period (Table 12)
     modvege/export.py      Modvege forecasts, variables and parameters used by the other scripts
-    plots.py               figures of the paper, in their order (Figure 3 is a diagram)
+    plots.py               figures of the paper, in their order (Figure 2 is a diagram)
     results.ipynb          tables and figures of the paper in their order, then other results; read from results/
     data/                  paddock data (see data/README.md)
     results/               output of the scripts; results/tuning/ holds every trial of every search
@@ -132,13 +132,13 @@ vegetative biomass is replaced by the observed GREEN and the model runs to the n
 the observed daily weather.
 
     python -m modvege.calibrate D3                      # 3,600 trials per paddock, records at 170 / 1,200 / 2,400 / 3,600
-    python -m modvege.calibrate D1 --max-trials 2400    # D1 and D2 use the number of trials selected on D3
+    python -m modvege.calibrate D1 --max-trials 2400    # records at 170 / 1,200 / 2,400
     python -m modvege.calibrate D2 --max-trials 2400
     python -m modvege.export
 
 `results/modvege_calibration_<dataset>.csv` holds the calibrated parameters and the calibration time per paddock
 and number of trials. `modvege.export` writes the Modvege files in `data/` and `results/modvege_budgets_D3.csv`
-(Table 10). The 1,200-trial calibration is used: it has the highest validation R² on D3. The Modvege row of
-Tables 4-6, the inputs of GC-LSTM and the starting values of Bio-GRU-C come from these files. Calibrating one
+(Table 12). The 1,200-trial calibration is used for all three datasets: it has the highest validation R² on D3.
+The Modvege row of Tables 6-8, the inputs of GC-LSTM and the starting values of Bio-GRU-C come from these files. Calibrating one
 dataset takes about 7 hours of computation at 1,200 trials and 16 hours at 2,400 trials (8 paddocks in
 parallel: about 1 and 2 hours).

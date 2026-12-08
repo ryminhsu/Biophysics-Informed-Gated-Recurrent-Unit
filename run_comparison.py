@@ -1,4 +1,4 @@
-"""Bio-GRU against the baselines on one dataset (Tables 4-6): mean and SD over runs, paired t-test on R2.
+"""Bio-GRU against the baselines on one dataset (Tables 6-8): mean and SD over runs, paired t-test on R2.
 The scores of every run are also written (results/comparison_<dataset>_runs.csv)."""
 import argparse
 

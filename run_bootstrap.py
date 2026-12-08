@@ -1,11 +1,12 @@
 """Paired bootstrap across paddocks for the difference in test R2 between Bio-GRU and each baseline.
 
-Step 1 (run once, or with --prepare): every model of Tables 4-6 is trained with its 10 seeds and the squared
+Step 1 (run once, or with --prepare): every model of Tables 6-8 is trained with its 10 seeds and the squared
 error of its test forecasts is summed per paddock (results/paddock_errors_<dataset>.csv). ARIMA / ARIMAX and
 Modvege are read from their forecast files.
 Step 2: paddocks are drawn with replacement and a drawn paddock brings all its test observations. In every
 resample, R2 of a model is the mean over its runs and the difference Bio-GRU - baseline is recorded. The same
-resamples are used for all models. Farms can be drawn instead of paddocks (columns marked "farm").
+resamples are used for all models. Farms can be drawn instead of paddocks (columns marked "farm"; the
+paper reports the paddock resampling).
 Writes results/bootstrap_<dataset>.csv: difference in the full sample, 95 % percentile interval and share of
 resamples with a positive difference.
 """

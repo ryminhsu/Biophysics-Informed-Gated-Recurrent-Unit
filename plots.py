@@ -1,4 +1,4 @@
-"""Figures of the paper, drawn from the files in results/."""
+"""Figures of the paper in their order, drawn from the files in results/ (Figure 2 is a diagram)."""
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
@@ -34,51 +34,8 @@ PARAM_LABELS = {
 }
 
 
-def paddock_distribution(dpi=100, save=None):
-    """Figure 1: paddocks per farm, and mean annual rainfall and temperature of every paddock (2018-2024).
-    Colours are the five folds of run_holdout.py; the folds are formed from the farms only."""
-    daily = pd.read_csv('data/daily.csv', usecols=['PADDOCK_ID', 'DATE', 'DAILY_RAIN', 'MAX_TEMP', 'MIN_TEMP'],
-                        parse_dates=['DATE'])
-    daily = daily[(daily['DATE'] >= '2018-01-01') & (daily['DATE'] <= '2024-12-31')]
-    rain = daily.groupby(['PADDOCK_ID', daily['DATE'].dt.year])['DAILY_RAIN'].sum().groupby('PADDOCK_ID').mean()
-    temp = ((daily['MAX_TEMP'] + daily['MIN_TEMP']) / 2).groupby(daily['PADDOCK_ID']).mean()
-    fold = pd.read_csv('results/holdout_D3_forecasts.csv', usecols=['PADDOCK_ID', 'Fold']).drop_duplicates()
-    farm = pd.read_csv('data/paddock_farm.csv').set_index('PADDOCK_ID')['FARM_ID']
-    p = pd.DataFrame({'rain': rain, 'temp': temp, 'fold': fold.set_index('PADDOCK_ID')['Fold'], 'farm': farm}).dropna()
-    colours = ['#2E86C1', '#B45309', '#10B981', '#7C3AED', '#64748B']
-    markers = ['o', 's', '^', 'D', 'v']
-
-    with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
-                                                                      'axes.edgecolor': '#D3D3D3'}):
-        fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.9), dpi=dpi, gridspec_kw={'width_ratios': [1.15, 1]})
-        sizes = p.groupby('farm').agg(n=('rain', 'size'), fold=('fold', 'first')).sort_values('n', ascending=False,
-                                                                                              kind='stable')
-        a.bar(np.arange(len(sizes)) + 1, sizes['n'], color=[colours[int(f) - 1] for f in sizes['fold']], width=0.75)
-        a.set_xlabel('Farm (ordered by number of paddocks)', fontsize=13)
-        a.set_ylabel('Number of paddocks', fontsize=13)
-        a.set_xticks([1, 5, 10, 15, 20, 25, len(sizes)])
-        a.set_title('(A) Paddocks per farm', fontsize=14, fontweight='bold', pad=8)
-        a.grid(axis='x', visible=False)
-        handles = []
-        for k in range(5):
-            g = p[p['fold'] == k + 1]
-            b.scatter(g['rain'], g['temp'], s=52, color=colours[k], marker=markers[k], alpha=0.85, edgecolor='white',
-                      linewidth=0.6)
-            handles.append(plt.Line2D([], [], marker=markers[k], linestyle='', markersize=9, color=colours[k],
-                                      label=f'Fold {k + 1}: {g["farm"].nunique()} farms, {len(g)} paddocks'))
-        b.set_xlabel('Mean annual rainfall (mm)', fontsize=13)
-        b.set_ylabel('Mean temperature (°C)', fontsize=13)
-        b.set_title('(B) Climate of the paddocks', fontsize=14, fontweight='bold', pad=8)
-        for ax in (a, b):
-            ax.tick_params(labelsize=12)
-        fig.legend(handles=handles, loc='lower center', ncol=3, fontsize=12, frameon=False, bbox_to_anchor=(0.5, -0.01))
-        plt.tight_layout(rect=(0, 0.13, 1, 1))
-        _finish(fig, save)
-    return p
-
-
 def annual_climate(dpi=100, save=None):
-    """Figure 2: annual climate and AGB of the 94 paddocks, 2018-2024. Climate: daily values per paddock summed
+    """Figure 1: annual climate and AGB of the 94 paddocks, 2018-2024. Climate: daily values per paddock summed
     (rainfall, ET) or averaged over each year; markers show the mean over paddocks and lines the 10th-90th
     percentiles. AGB: all 15-day observations of a year (box: median and quartiles, whiskers: 5th-95th
     percentiles, diamond and number: mean)."""
@@ -186,7 +143,7 @@ def annual_climate(dpi=100, save=None):
 
 
 def forecast_windows(dataset='D3', dpi=100, save=None):
-    """Figure 4: temporal windows and targets of the forecasts around the start of the test period (one paddock)."""
+    """Figure 3: temporal windows and targets of the forecasts around the start of the test period (one paddock)."""
     from matplotlib.patches import FancyBboxPatch
     from biogru.data import date_mask
     cfg = configs.DATASETS[dataset]
@@ -245,51 +202,47 @@ def forecast_windows(dataset='D3', dpi=100, save=None):
         _finish(fig, save)
 
 
-def bootstrap_forest(dpi=100, save=None):
-    """Figure 5: difference in test R2 between Bio-GRU and each baseline with its 95 % bootstrap interval
-    (thick line: paddocks resampled; thin line: farms resampled)."""
-    order = ['GC-LSTM', 'RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost',
-             'Bootstrapped Bagging', 'ARIMA', 'ARIMAX', 'Modvege']
-    above, around, below = '#2E86C1', '#64748B', '#B45309'
+def paddock_distribution(dpi=100, save=None):
+    """Figure 4: paddocks per farm, and mean annual rainfall and temperature of every paddock (2018-2024).
+    Colours are the five folds of run_holdout.py; the folds are formed from the farms only."""
+    daily = pd.read_csv('data/daily.csv', usecols=['PADDOCK_ID', 'DATE', 'DAILY_RAIN', 'MAX_TEMP', 'MIN_TEMP'],
+                        parse_dates=['DATE'])
+    daily = daily[(daily['DATE'] >= '2018-01-01') & (daily['DATE'] <= '2024-12-31')]
+    rain = daily.groupby(['PADDOCK_ID', daily['DATE'].dt.year])['DAILY_RAIN'].sum().groupby('PADDOCK_ID').mean()
+    temp = ((daily['MAX_TEMP'] + daily['MIN_TEMP']) / 2).groupby(daily['PADDOCK_ID']).mean()
+    fold = pd.read_csv('results/holdout_D3_forecasts.csv', usecols=['PADDOCK_ID', 'Fold']).drop_duplicates()
+    farm = pd.read_csv('data/paddock_farm.csv').set_index('PADDOCK_ID')['FARM_ID']
+    p = pd.DataFrame({'rain': rain, 'temp': temp, 'fold': fold.set_index('PADDOCK_ID')['Fold'], 'farm': farm}).dropna()
+    colours = ['#2E86C1', '#B45309', '#10B981', '#7C3AED', '#64748B']
+    markers = ['o', 's', '^', 'D', 'v']
+
     with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
                                                                       'axes.edgecolor': '#D3D3D3'}):
-        fig, axes = plt.subplots(1, 3, figsize=(11, 5.2), dpi=dpi, sharey=True)
-        y = np.arange(len(order))[::-1]
-        for ax, (name, cfg), tag in zip(axes, configs.DATASETS.items(), 'ABC'):
-            b = pd.read_csv(f'results/bootstrap_{name}.csv').set_index('Baseline').loc[order]
-            highs = np.sort(b[['CI high', 'CI high (farm)']].max(axis=1).values)
-            right = 1.2 * highs[-2] if highs[-1] > 1.35 * highs[-2] else 1.08 * highs[-1]   # one very wide interval is cut
-            left = min(b[['CI low', 'CI low (farm)']].min().min(), 0) - 0.06 * right
-            ax.axvline(0, color='#1D3557', linewidth=1.4, zorder=2)
-            for yi, (_, r) in zip(y, b.iterrows()):
-                colour = above if r['CI low'] > 0 else below if r['CI high'] < 0 else around
-                ax.plot([r['CI low (farm)'], min(r['CI high (farm)'], right)], [yi, yi], color=colour, linewidth=1.3,
-                        alpha=0.55, zorder=3, solid_capstyle='butt')
-                ax.plot([r['CI low'], min(r['CI high'], right)], [yi, yi], color=colour, linewidth=4, zorder=4,
-                        solid_capstyle='butt')
-                ax.scatter(min(r['Delta R2'], right), yi, s=46, color='white', edgecolor=colour, linewidth=2, zorder=5)
-                if max(r['CI high'], r['CI high (farm)']) > right:
-                    ax.annotate('', (right, yi), (right - 0.07 * (right - left), yi), zorder=6,
-                                arrowprops=dict(arrowstyle='->', color=colour, linewidth=1.6))
-            for edge in (6.5, 2.5, 0.5):   # deep learning | traditional ML | statistical | biophysical
-                ax.axhline(edge, color='#CBD5E1', linewidth=0.8, zorder=1)
-            ax.set_xlim(left, right)
-            ax.set_ylim(-0.6, len(order) - 0.4)
-            ax.set_title(f"({tag}) {name} (Test {cfg['test'][0][0]})", fontsize=14, fontweight='bold', pad=8)
-            ax.set_xlabel(r'$\Delta R^2$ (Bio-GRU $-$ baseline)', fontsize=13, labelpad=6)
+        fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.9), dpi=dpi, gridspec_kw={'width_ratios': [1.15, 1]})
+        sizes = p.groupby('farm').agg(n=('rain', 'size'), fold=('fold', 'first')).sort_values('n', ascending=False,
+                                                                                              kind='stable')
+        a.bar(np.arange(len(sizes)) + 1, sizes['n'], color=[colours[int(f) - 1] for f in sizes['fold']], width=0.75)
+        a.set_xlabel('Farm (ordered by number of paddocks)', fontsize=13)
+        a.set_ylabel('Number of paddocks', fontsize=13)
+        a.set_xticks([1, 5, 10, 15, 20, 25, len(sizes)])
+        a.set_title('(A) Paddocks per farm', fontsize=14, fontweight='bold', pad=8)
+        a.grid(axis='x', visible=False)
+        handles = []
+        for k in range(5):
+            g = p[p['fold'] == k + 1]
+            b.scatter(g['rain'], g['temp'], s=52, color=colours[k], marker=markers[k], alpha=0.85, edgecolor='white',
+                      linewidth=0.6)
+            handles.append(plt.Line2D([], [], marker=markers[k], linestyle='', markersize=9, color=colours[k],
+                                      label=f'Fold {k + 1}: {g["farm"].nunique()} farms, {len(g)} paddocks'))
+        b.set_xlabel('Mean annual rainfall (mm)', fontsize=13)
+        b.set_ylabel('Mean temperature (°C)', fontsize=13)
+        b.set_title('(B) Climate of the paddocks', fontsize=14, fontweight='bold', pad=8)
+        for ax in (a, b):
             ax.tick_params(labelsize=12)
-            ax.xaxis.set_major_locator(plt.MaxNLocator(5))
-            ax.grid(axis='y', visible=False)
-        axes[0].set_yticks(y)
-        axes[0].set_yticklabels(order, fontsize=13)
-        handles = [plt.Line2D([], [], color=above, linewidth=4, label='Interval above 0 (Bio-GRU more accurate)'),
-                   plt.Line2D([], [], color=around, linewidth=4, label='Interval includes 0'),
-                   plt.Line2D([], [], color=below, linewidth=4, label='Interval below 0 (baseline more accurate)'),
-                   plt.Line2D([], [], color='#475569', linewidth=4, label='95% interval, paddocks resampled'),
-                   plt.Line2D([], [], color='#475569', linewidth=1.3, alpha=0.6, label='95% interval, farms resampled')]
-        fig.legend(handles=handles, loc='lower center', ncol=3, fontsize=11.5, frameon=False, bbox_to_anchor=(0.5, -0.01))
-        plt.tight_layout(rect=(0, 0.11, 1, 1))
+        fig.legend(handles=handles, loc='lower center', ncol=3, fontsize=12, frameon=False, bbox_to_anchor=(0.5, -0.01))
+        plt.tight_layout(rect=(0, 0.13, 1, 1))
         _finish(fig, save)
+    return p
 
 
 def bootstrap_box(resamples=10000, dpi=100, save=None):
@@ -456,46 +409,8 @@ def sensitivity(dataset='D3', dpi=100, save=None):
         _finish(fig, save)
 
 
-def alpha_curve(dpi=100, save=None):
-    """Figure 10: R2 of Bio-GRU minus R2 of the GRU backbone against the biophysical loss weight, on the validation
-    and the test year of each dataset (runs paired by seed; band: one SD)."""
-    with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
-                                                                      'axes.edgecolor': '#D3D3D3'}):
-        fig, axes = plt.subplots(1, 3, figsize=(11, 3.9), dpi=dpi, sharey=True)
-        for ax, (name, cfg), tag in zip(axes, configs.DATASETS.items(), 'ABC'):
-            runs = pd.read_csv(f'results/alpha_curve_{name}_runs.csv')
-            gru = runs[runs['Model'] == 'GRU'].set_index('Seed')
-            bio = runs[runs['Model'] == 'Bio-GRU']
-            selected = cfg['biogru']['alpha']
-            ax.axhline(0, color='#1D3557', linewidth=1.3, zorder=2)
-            ax.axvline(selected, color='#94A3B8', linestyle='--', linewidth=1.0, zorder=1)
-            for split, year, colour, marker in (('val', cfg['val'][0][0], '#0369A1', 'o'),
-                                                ('test', cfg['test'][0][0], '#B45309', 's')):
-                d = bio.assign(diff=bio[f'R2 {split}'].values - gru.loc[bio['Seed'], f'R2 {split}'].values)
-                g = d.groupby('alpha')['diff'].agg(['mean', 'std'])
-                ax.fill_between(g.index, g['mean'] - g['std'], g['mean'] + g['std'], color=colour, alpha=0.13, zorder=2)
-                ax.plot(g.index, g['mean'], color=colour, marker=marker, linewidth=2.2, markersize=6.5, zorder=3,
-                        label='Validation year' if split == 'val' else 'Test year')
-                ax.annotate(str(year), (1.0, g['mean'].iloc[-1]), textcoords='offset points', xytext=(7, 0),
-                            va='center', fontsize=12, color=colour, fontweight='bold')
-            ax.annotate(rf'selected $\alpha$ = {selected:g}', (selected, 1.0), xycoords=('data', 'axes fraction'),
-                        textcoords='offset points', xytext=(-5, -5) if selected > 0.6 else (5, -5),
-                        ha='right' if selected > 0.6 else 'left', va='top', fontsize=11.5,
-                        color='#475569')
-            ax.set_title(f'({tag}) {name}', fontsize=14, fontweight='bold', pad=8)
-            ax.set_xlabel(r'Biophysical loss weight ($\alpha$)', fontsize=13, labelpad=6)
-            ax.set_xlim(0.05, 1.2)
-            ax.set_xticks([0.1, 0.3, 0.5, 0.7, 1.0])
-            ax.tick_params(labelsize=12)
-            ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f'{v:+.2f}' if abs(v) > 1e-9 else '0'))
-        axes[0].set_ylabel('$R^2$ of Bio-GRU $-$ $R^2$ of GRU only', fontsize=13, labelpad=6)
-        axes[0].legend(loc='lower left', fontsize=12, frameon=True, facecolor='white', edgecolor='#D3D3D3')
-        plt.tight_layout()
-        _finish(fig, save)
-
-
 def scalability(dataset='D3', dpi=100, save=None):
-    """Figure 11: Bio-GRU fine-tuning time and Modvege calibration time for 15 to 94 paddocks."""
+    """Figure 10: Bio-GRU fine-tuning time and Modvege calibration time for 15 to 94 paddocks."""
     scal = pd.read_csv(f'results/scalability_{dataset}.csv')
     biogru, modvege = scal['Bio-GRU (min)'].values, scal['Modvege (min)'].values
     labels = [f'Sub-{i + 1}\n({n})' for i, n in enumerate(scal['Paddocks'])]
@@ -538,7 +453,7 @@ def scalability(dataset='D3', dpi=100, save=None):
 
 
 def holdout(dpi=100, save=None):
-    """Figure 12: test R2 of Bio-GRU and the baselines trained on all paddocks (main results) and in five-fold
+    """Figure 11: test R2 of Bio-GRU and the baselines trained on all paddocks (main results) and in five-fold
     cross-validation grouped by farm, where each paddock is forecast by a model trained on the other four folds."""
     order = ['Bio-GRU', 'RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost',
              'Bootstrapped Bagging']
@@ -575,6 +490,44 @@ def holdout(dpi=100, save=None):
         fig.legend(handles=handles, loc='lower center', ncol=2, fontsize=12.5, frameon=False,
                    bbox_to_anchor=(0.5, 0.0))
         plt.tight_layout(rect=(0, 0.06, 1, 1))
+        _finish(fig, save)
+
+
+def alpha_curve(dpi=100, save=None):
+    """Figure B.12: R2 of Bio-GRU minus R2 of the GRU backbone against the biophysical loss weight, on the validation
+    and the test year of each dataset (runs paired by seed; band: one SD)."""
+    with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
+                                                                      'axes.edgecolor': '#D3D3D3'}):
+        fig, axes = plt.subplots(1, 3, figsize=(11, 3.9), dpi=dpi, sharey=True)
+        for ax, (name, cfg), tag in zip(axes, configs.DATASETS.items(), 'ABC'):
+            runs = pd.read_csv(f'results/alpha_curve_{name}_runs.csv')
+            gru = runs[runs['Model'] == 'GRU'].set_index('Seed')
+            bio = runs[runs['Model'] == 'Bio-GRU']
+            selected = cfg['biogru']['alpha']
+            ax.axhline(0, color='#1D3557', linewidth=1.3, zorder=2)
+            ax.axvline(selected, color='#94A3B8', linestyle='--', linewidth=1.0, zorder=1)
+            for split, year, colour, marker in (('val', cfg['val'][0][0], '#0369A1', 'o'),
+                                                ('test', cfg['test'][0][0], '#B45309', 's')):
+                d = bio.assign(diff=bio[f'R2 {split}'].values - gru.loc[bio['Seed'], f'R2 {split}'].values)
+                g = d.groupby('alpha')['diff'].agg(['mean', 'std'])
+                ax.fill_between(g.index, g['mean'] - g['std'], g['mean'] + g['std'], color=colour, alpha=0.13, zorder=2)
+                ax.plot(g.index, g['mean'], color=colour, marker=marker, linewidth=2.2, markersize=6.5, zorder=3,
+                        label='Validation year' if split == 'val' else 'Test year')
+                ax.annotate(str(year), (1.0, g['mean'].iloc[-1]), textcoords='offset points', xytext=(7, 0),
+                            va='center', fontsize=12, color=colour, fontweight='bold')
+            ax.annotate(rf'selected $\alpha$ = {selected:g}', (selected, 1.0), xycoords=('data', 'axes fraction'),
+                        textcoords='offset points', xytext=(-5, -5) if selected > 0.6 else (5, -5),
+                        ha='right' if selected > 0.6 else 'left', va='top', fontsize=11.5,
+                        color='#475569')
+            ax.set_title(f'({tag}) {name}', fontsize=14, fontweight='bold', pad=8)
+            ax.set_xlabel(r'Biophysical loss weight ($\alpha$)', fontsize=13, labelpad=6)
+            ax.set_xlim(0.05, 1.2)
+            ax.set_xticks([0.1, 0.3, 0.5, 0.7, 1.0])
+            ax.tick_params(labelsize=12)
+            ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f'{v:+.2f}' if abs(v) > 1e-9 else '0'))
+        axes[0].set_ylabel('$R^2$ of Bio-GRU $-$ $R^2$ of GRU only', fontsize=13, labelpad=6)
+        axes[0].legend(loc='lower left', fontsize=12, frameon=True, facecolor='white', edgecolor='#D3D3D3')
+        plt.tight_layout()
         _finish(fig, save)
 
 
