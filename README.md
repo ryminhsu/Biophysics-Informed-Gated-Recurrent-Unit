@@ -31,14 +31,14 @@ table and estimated by backpropagation together with the network. At forecast ti
     run_ablation.py        ablation of Bio-GRU components (Tables 9-11)
     run_sensitivity.py     sensitivity to hyperparameters and to the look-up table starting values (Figure 9,
                            Tables S2 and S3 of the Supplementary Material)
-    run_alpha_curve.py     validation and test R2 against the loss weight alpha (Figure B.12, Table B.15)
+    run_alpha_curve.py     validation and test R2 against the loss weight alpha (Figure B.12, Table S5)
     run_scalability.py     tuning time for 15 to 94 paddocks (Figure 10)
     run_holdout.py         forecasts for paddocks held out of training, 5 folds grouped by farm (Figure 11,
                            Table S4): Bio-GRU, the baselines trained across paddocks, and the GRU-only
                            ablation variant
     run_arimax.py          ARIMA and ARIMAX, one model per paddock (rows of Tables 6-8)
     run_bootstrap.py       paired bootstrap across paddocks for the difference in R2 between Bio-GRU and
-                           each baseline (Figure 5, Table C.16)
+                           each baseline (Figure 5, Table S6)
     modvege/model.py       Modvege (daily simulation of the biomass compartments)
     modvege/simulate.py    continuous simulation and 15-day forecasts for one paddock
     modvege/calibrate.py   per-paddock calibration on the training period (Table 12)
