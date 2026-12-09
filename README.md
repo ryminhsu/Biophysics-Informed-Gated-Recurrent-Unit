@@ -22,6 +22,7 @@ top level produce the tables and figures.
     biogru/                    the proposed model
         equations.py           Modvege equations embedded in the loss (LAI, light, temperature and seasonal factors)
         models.py              Bio-GRU with its look-up table, the plain GRU, bounds of the look-up table parameters
+                               (Table A.13)
         loss.py                the loss above
     baselines/
         deep.py                GC-LSTM, RNN-TCN, 1D-CNN, BI-LSTM
@@ -35,8 +36,8 @@ top level produce the tables and figures.
         data.py                loading, paddock-wise scaling, windows
         train.py               training loop, metrics
         experiment.py          repeated runs of one model on one dataset
-    configs.py                 periods and selected settings of D1, D2, D3
-    search_spaces.json         search spaces of the models tuned by tune.py
+    configs.py                 periods and selected settings of D1, D2, D3 (Tables 4, 5 and A.14)
+    search_spaces.json         search spaces of the models tuned by tune.py (Bio-GRU: Table A.14)
     tune.py                    hyperparameter selection on the validation year
     run_comparison.py          Bio-GRU against the baselines (Tables 6-8)
     run_arimax.py              ARIMA and ARIMAX (rows of Tables 6-8)
@@ -134,7 +135,8 @@ Modvege in `baselines/modvege/calibrate.py`.
     python run_alpha_curve.py --dataset D2
 
 Each script writes a CSV to `results/`; `results.ipynb` shows them table by table and figure by figure, in the
-order of the paper (`jupyter nbconvert --to notebook --execute results.ipynb`). Every model is
+order of the paper (`jupyter nbconvert --to notebook --execute results.ipynb`). Tables 2 and 5 and Figures 1, 3
+and 4 are computed in the notebook from `data/` and `configs.py`. Every model is
 trained 10 times and tables give the mean ± SD over the runs. Run k uses seed 42 + k for all models, so
 runs are paired across models. Scalers are fitted on the training period, the weights of the epoch with
 the lowest validation loss are kept, and the test year is scored once after training.
