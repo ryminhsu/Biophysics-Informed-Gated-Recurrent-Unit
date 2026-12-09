@@ -5,8 +5,8 @@ The best parameters after each number of trials in BUDGETS are kept, with the ti
 one study gives the calibration for every budget. Results per paddock are written to baselines/modvege/out/<dataset>/
 and collected in results/modvege_calibration_<dataset>.csv.
 
+    python -m baselines.modvege.calibrate D1 --max-trials 1200    # the budget used in the paper
     python -m baselines.modvege.calibrate D3                      # 3,600 trials, records at 170 / 1,200 / 2,400 / 3,600
-    python -m baselines.modvege.calibrate D1 --max-trials 2400
 """
 import argparse
 import json

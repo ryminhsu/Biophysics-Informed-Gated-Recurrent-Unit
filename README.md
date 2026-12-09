@@ -143,15 +143,17 @@ then fixed and the model is run as a 15-day forecaster: at every observation dat
 vegetative biomass is replaced by the observed GREEN and the model runs to the next observation date with
 the observed daily weather.
 
-    python -m baselines.modvege.calibrate D3                      # 3,600 trials per paddock
-    python -m baselines.modvege.calibrate D1 --max-trials 2400
-    python -m baselines.modvege.calibrate D2 --max-trials 2400
+    python -m baselines.modvege.calibrate D1 --max-trials 1200
+    python -m baselines.modvege.calibrate D2 --max-trials 1200
+    python -m baselines.modvege.calibrate D3                      # 3,600 trials per paddock, for Table 12
     python -m baselines.modvege.export
 
-The calibration records the best parameters after 170, 1,200, 2,400 and 3,600 trials.
-`results/modvege_calibration_<dataset>.csv` holds the calibrated parameters and the calibration time per paddock
-and number of trials. `baselines.modvege.export` writes the Modvege files in `data/` and
-`results/modvege_budgets_D3.csv` (Table 12). The 1,200-trial calibration is used for all three datasets: it has the highest validation R² on D3.
-The Modvege row of Tables 6-8, the inputs of GC-LSTM and the starting values of Bio-GRU-C come from these files. Calibrating one
-dataset takes about 7 hours of computation at 1,200 trials and 16 hours at 2,400 trials (8 paddocks in
-parallel: about 1 and 2 hours).
+The 1,200-trial calibration is used for all three datasets: it has the highest validation R² on D3. On D3 the
+search runs to 3,600 trials and records the best parameters after 170, 1,200, 2,400 and 3,600 trials, which gives
+the comparison of calibration budgets in Table 12; the record at 1,200 trials is the same as in a search that
+stops there. `results/modvege_calibration_<dataset>.csv` holds the calibrated parameters and the calibration
+time per paddock and number of trials (the files of D1 and D2 also hold a record at 2,400 trials, which is not
+used). `baselines.modvege.export` writes the Modvege files in `data/` and `results/modvege_budgets_D3.csv` (Table 12).
+The Modvege row of Tables 6-8, the inputs of GC-LSTM and the starting values of Bio-GRU-C come from these files.
+At 1,200 trials, calibrating one dataset takes 5 to 7 hours of computation (about 1 hour with 8 paddocks in
+parallel); the 3,600 trials of D3 take about 27 hours (3 to 4 hours in parallel).
