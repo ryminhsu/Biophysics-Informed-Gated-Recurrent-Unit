@@ -36,7 +36,7 @@ top level produce the tables and figures.
         train.py               training loop, metrics
         experiment.py          repeated runs of one model on one dataset
     configs.py                 periods and selected settings of D1, D2, D3
-    search_spaces.json         search space of every tuned model
+    search_spaces.json         search spaces of the models tuned by tune.py
     tune.py                    hyperparameter selection on the validation year
     run_comparison.py          Bio-GRU against the baselines (Tables 6-8)
     run_arimax.py              ARIMA and ARIMAX (rows of Tables 6-8)
@@ -114,6 +114,10 @@ trial, the five candidates and the selected setting of each search; `configs.py`
 Bio-GRU-C is Bio-GRU with the look-up table started from the per-paddock Modvege calibration; all other
 settings are those of Bio-GRU. `baselines/arima.py` selects the order of ARIMA and ARIMAX with the same 120 trials
 (step 2 is not needed for a deterministic model).
+
+`search_spaces.json` holds the search spaces of the models tuned by `tune.py`. The ranges of the order of ARIMA
+and ARIMAX (p and q from 0 to 5, d from 0 to 1) are set in `baselines/arima.py`, and the calibration ranges of
+Modvege in `baselines/modvege/calibrate.py`.
 
     python tune.py --dataset D3 --model "Bio-GRU"
 
