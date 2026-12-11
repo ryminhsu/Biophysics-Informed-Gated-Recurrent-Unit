@@ -1,8 +1,7 @@
 """One-factor-at-a-time sensitivity of Bio-GRU (Figure 9, Tables S2 and S3 of the Supplementary Material):
-hyperparameters and +-20 % changes of the look-up table starting values. A changed starting value stays inside
-its search range (tuned values) or 5 % of the range away from its bounds (other values)."""
+hyperparameters and +-20 % changes of the look-up table starting values. A changed starting value stays 5 % of
+the range away from its bounds."""
 import argparse
-import json
 
 import numpy as np
 import pandas as pd
@@ -23,7 +22,6 @@ parser.add_argument('--dataset', choices=configs.DATASETS, default='D3')
 parser.add_argument('--split', choices=['test', 'val'], default='test')
 args = parser.parse_args()
 cfg = configs.DATASETS[args.dataset]
-space = json.load(open('search_spaces.json'))[args.dataset]['Bio-GRU']
 
 
 def r2(**options):
@@ -49,7 +47,8 @@ for name, values in HYPER.items():
 
 for name, start in cfg['init'].items():
     lo, hi = BOUNDS[name]
-    lo, hi = space[name][1:3] if name in space else (lo + 0.05 * (hi - lo), hi - 0.05 * (hi - lo))
+    margin = 0.05 * (hi - lo)
+    lo, hi = min(lo + margin, start), max(hi - margin, start)
     for factor in (0.8, 1.2):
         v = round(float(np.clip(start * factor, lo, hi)), 6)
         record('look-up table', name, v, init={name: v})
