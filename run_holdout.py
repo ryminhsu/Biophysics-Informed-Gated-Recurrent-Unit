@@ -12,7 +12,7 @@ import argparse
 import pandas as pd
 
 import configs
-from pipeline.experiment import run_holdout, summary
+from pipeline.experiment import cells, run_holdout
 
 BASELINES = ['RNN-TCN', '1D-CNN', 'BI-LSTM', 'Linear Regression', 'Random Forest', 'XGBoost', 'Bootstrapped Bagging']
 MODELS = ['Bio-GRU'] + BASELINES + ['GRU']
@@ -31,11 +31,8 @@ cfg = configs.DATASETS[args.dataset]
 rows, runs, frame, every = [], [], None, {}
 for name in args.models:
     scores, index, pooled = run_holdout(name, cfg, args.folds, args.scaling, forecasts=True)
-    mean, sd = summary(scores)
     label = LABEL.get(name, name)
-    row = {'Model': label}
-    for metric, m, s in zip(METRICS, mean, sd):
-        row[metric] = f'{m:.3f} ± {s:.3f}'
+    row = {'Model': label, **dict(zip(METRICS, cells(scores)))}
     rows.append(row)
     runs += [{'Model': label, 'Seed': 42 + k, **dict(zip(METRICS, r))} for k, r in enumerate(scores)]
     frame = index if frame is None else frame

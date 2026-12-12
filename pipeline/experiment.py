@@ -176,3 +176,11 @@ def run_holdout(name, cfg, n_folds=5, scaling='paddock', runs=None, forecasts=Fa
 def summary(scores):
     """Mean and sample standard deviation over runs for each metric."""
     return scores.mean(0), scores.std(0, ddof=1)
+
+
+def cells(scores):
+    """'mean ± SD' of each metric over the runs; a single value for a model whose runs are identical."""
+    mean, sd = summary(scores)
+    if np.ptp(scores, axis=0).max() == 0:
+        return [f'{m:.3f}' for m in mean]
+    return [f'{m:.3f} ± {s:.3f}' for m, s in zip(mean, sd)]

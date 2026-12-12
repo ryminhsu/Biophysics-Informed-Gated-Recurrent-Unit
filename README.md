@@ -78,7 +78,7 @@ Three datasets share the paddocks and differ in their periods:
 
 Each script writes a CSV to `results/`; `results.ipynb` shows them in the order of the paper
 (`jupyter nbconvert --to notebook --execute results.ipynb`). Every model is trained 10 times (run k uses seed
-42 + k for all models) and tables give the mean ± SD over the runs. The weights of the epoch with the lowest
+42 + k for all models) and tables give the mean ± SD over the runs (a single value for a model whose runs are identical). The weights of the epoch with the lowest
 validation loss are kept, and the test year is scored once after training.
 
 ## Modvege
