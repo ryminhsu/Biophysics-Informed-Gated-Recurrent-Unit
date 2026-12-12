@@ -24,17 +24,16 @@ top level produce the tables and figures.
                                Bootstrapped Bagging, ARIMA / ARIMAX, Modvege (model, calibration, export)
     pipeline/                  shared by all models: data loading and scaling, training loop, repeated runs
     configs.py                 periods and selected settings of D1, D2, D3 (Tables 4, 5 and A.14)
-    search_spaces.json         search spaces of the models tuned by tune.py (Bio-GRU: Table A.14)
+    search_spaces.json         search spaces of the models tuned by tune.py
     tune.py                    hyperparameter selection on the validation year
     run_comparison.py          Bio-GRU against the baselines (Tables 6-8)
     run_arimax.py              ARIMA and ARIMAX (rows of Tables 6-8)
-    run_bootstrap.py           paired bootstrap across paddocks, Bio-GRU against each baseline (Figure 5, Table S6)
+    run_bootstrap.py           paired bootstrap across paddocks, Bio-GRU against each baseline (Figure 5, Table S5)
     run_forecasts.py           forecasts for the temporal curves (Figures 6-8)
     run_ablation.py            ablation of Bio-GRU components (Tables 9-11)
     run_sensitivity.py         sensitivity to hyperparameters and starting values (Figure 9, Tables S2 and S3)
     run_scalability.py         tuning time for 15 to 94 paddocks (Figure 10)
     run_holdout.py             paddocks held out of training, 5 folds grouped by farm (Figure 11, Table S4)
-    run_alpha_curve.py         validation and test R2 against the loss weight alpha (Figure B.12, Table S5)
     plots.py                   figures of the paper
     results.ipynb              tables and figures of the paper in their order, read from results/
     data/                      paddock data (see data/README.md)
@@ -76,7 +75,6 @@ Three datasets share the paddocks and differ in their periods:
     python run_sensitivity.py --dataset D3
     python run_scalability.py
     python run_holdout.py --dataset D3
-    python run_alpha_curve.py --dataset D2
 
 Each script writes a CSV to `results/`; `results.ipynb` shows them in the order of the paper
 (`jupyter nbconvert --to notebook --execute results.ipynb`). Every model is trained 10 times (run k uses seed

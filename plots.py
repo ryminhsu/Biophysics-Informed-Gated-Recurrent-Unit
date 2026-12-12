@@ -493,44 +493,6 @@ def holdout(dpi=100, save=None):
         _finish(fig, save)
 
 
-def alpha_curve(dpi=100, save=None):
-    """Figure B.12: R2 of Bio-GRU minus R2 of the GRU backbone against the biophysical loss weight, on the validation
-    and the test year of each dataset (runs paired by seed; band: one SD)."""
-    with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
-                                                                      'axes.edgecolor': '#D3D3D3'}):
-        fig, axes = plt.subplots(1, 3, figsize=(11, 3.9), dpi=dpi, sharey=True)
-        for ax, (name, cfg), tag in zip(axes, configs.DATASETS.items(), 'ABC'):
-            runs = pd.read_csv(f'results/alpha_curve_{name}_runs.csv')
-            gru = runs[runs['Model'] == 'GRU'].set_index('Seed')
-            bio = runs[runs['Model'] == 'Bio-GRU']
-            selected = cfg['biogru']['alpha']
-            ax.axhline(0, color='#1D3557', linewidth=1.3, zorder=2)
-            ax.axvline(selected, color='#94A3B8', linestyle='--', linewidth=1.0, zorder=1)
-            for split, year, colour, marker in (('val', cfg['val'][0][0], '#0369A1', 'o'),
-                                                ('test', cfg['test'][0][0], '#B45309', 's')):
-                d = bio.assign(diff=bio[f'R2 {split}'].values - gru.loc[bio['Seed'], f'R2 {split}'].values)
-                g = d.groupby('alpha')['diff'].agg(['mean', 'std'])
-                ax.fill_between(g.index, g['mean'] - g['std'], g['mean'] + g['std'], color=colour, alpha=0.13, zorder=2)
-                ax.plot(g.index, g['mean'], color=colour, marker=marker, linewidth=2.2, markersize=6.5, zorder=3,
-                        label='Validation year' if split == 'val' else 'Test year')
-                ax.annotate(str(year), (1.0, g['mean'].iloc[-1]), textcoords='offset points', xytext=(7, 0),
-                            va='center', fontsize=12, color=colour, fontweight='bold')
-            ax.annotate(rf'selected $\alpha$ = {selected:g}', (selected, 1.0), xycoords=('data', 'axes fraction'),
-                        textcoords='offset points', xytext=(-5, -5) if selected > 0.6 else (5, -5),
-                        ha='right' if selected > 0.6 else 'left', va='top', fontsize=11.5,
-                        color='#475569')
-            ax.set_title(f'({tag}) {name}', fontsize=14, fontweight='bold', pad=8)
-            ax.set_xlabel(r'Biophysical loss weight ($\alpha$)', fontsize=13, labelpad=6)
-            ax.set_xlim(0.05, 1.2)
-            ax.set_xticks([0.1, 0.3, 0.5, 0.7, 1.0])
-            ax.tick_params(labelsize=12)
-            ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f'{v:+.2f}' if abs(v) > 1e-9 else '0'))
-        axes[0].set_ylabel('$R^2$ of Bio-GRU $-$ $R^2$ of GRU only', fontsize=13, labelpad=6)
-        axes[0].legend(loc='lower left', fontsize=12, frameon=True, facecolor='white', edgecolor='#D3D3D3')
-        plt.tight_layout()
-        _finish(fig, save)
-
-
 def _finish(fig, save):
     if save:
         fig.savefig(save, bbox_inches='tight', dpi=300)
