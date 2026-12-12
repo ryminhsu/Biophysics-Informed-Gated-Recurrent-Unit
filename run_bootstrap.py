@@ -59,11 +59,14 @@ def r2(counts, base, sse):
     return 1 - (counts @ sse.values) / (sum_y2 - sum_y ** 2 / n)[:, None]
 
 
-def differences(errors, counts):
-    """Bio-GRU minus each baseline (mean R2 over runs) for the resamples given by `counts`."""
+def differences(errors, counts, decimals=None):
+    """Bio-GRU minus each baseline (mean R2 over runs) for the resamples given by `counts`.
+    With `decimals`, the mean R2 of every model is rounded first (difference of the reported values)."""
     cols = [c for c in errors.columns if '|' in c]
     scores = pd.DataFrame(r2(counts, errors, errors[cols]), columns=cols)
     by_model = scores.T.groupby(lambda c: c.split('|')[0]).mean().T
+    if decimals is not None:
+        by_model = by_model.round(decimals)
     return by_model[TRAINED[1:] + FIXED].rsub(by_model['Bio-GRU'], axis=0)
 
 
@@ -82,7 +85,7 @@ if __name__ == '__main__':
     by_farm = errors.merge(farms, on='PADDOCK_ID').drop(columns='PADDOCK_ID').groupby('FARM_ID').sum().reset_index()
 
     rng = np.random.default_rng(42)
-    table = pd.DataFrame({'Delta R2': differences(errors, np.ones((1, len(errors)))).iloc[0]})
+    table = pd.DataFrame({'Delta R2': differences(errors, np.ones((1, len(errors))), decimals=3).iloc[0]})
     for unit, frame in (('', errors), (' (farm)', by_farm)):
         k = len(frame)
         d = differences(frame, rng.multinomial(k, np.full(k, 1 / k), size=args.resamples).astype(float))

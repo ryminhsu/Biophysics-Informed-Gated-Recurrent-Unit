@@ -36,8 +36,9 @@ rows = [{'Group': 'base', 'Parameter': '-', 'Value': '-', 'R2': f'{base:.3f}', '
 
 def record(group, name, value, **options):
     mean, sd = r2(**options)
+    delta = round(mean, 3) - round(base, 3)          # difference of the reported (three-decimal) values
     rows.append({'Group': group, 'Parameter': name, 'Value': value, 'R2': f'{mean:.3f}', 'SD': f'{sd:.3f}',
-                 'Delta R2': f'{mean - base:.3f}', 'Impact (%)': f'{100 * (mean - base) / base:.1f}'})
+                 'Delta R2': f'{delta:.3f}', 'Impact (%)': f'{100 * delta / round(base, 3):.1f}'})
     print(rows[-1], flush=True)
 
 
