@@ -1,4 +1,4 @@
-"""Figures of the paper in their order, drawn from the files in results/ (Figure 2 is a diagram)."""
+"""Figures of the paper in their order, drawn from the files in results/ (Figure 1, a map, and Figure 3, a diagram, are not drawn here)."""
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
@@ -35,7 +35,7 @@ PARAM_LABELS = {
 
 
 def annual_climate(dpi=100, save=None):
-    """Figure 1: annual climate and AGB of the 94 paddocks, 2018-2024. Climate: daily values per paddock summed
+    """Figure 2: annual climate and AGB of the 94 paddocks, 2018-2024. Climate: daily values per paddock summed
     (rainfall, ET) or averaged over each year; markers show the mean over paddocks and lines the 10th-90th
     percentiles. AGB: all 15-day observations of a year (box: median and quartiles, whiskers: 5th-95th
     percentiles, diamond and number: mean)."""
@@ -143,7 +143,7 @@ def annual_climate(dpi=100, save=None):
 
 
 def forecast_windows(dataset='D3', dpi=100, save=None):
-    """Figure 3: temporal windows and targets of the forecasts around the start of the test period (one paddock)."""
+    """Figure 4: temporal windows and targets of the forecasts around the start of the test period (one paddock)."""
     from matplotlib.patches import FancyBboxPatch
     from pipeline.data import date_mask
     cfg = configs.DATASETS[dataset]
@@ -203,7 +203,7 @@ def forecast_windows(dataset='D3', dpi=100, save=None):
 
 
 def paddock_distribution(dpi=100, save=None):
-    """Figure 4: paddocks per farm, and mean annual rainfall and temperature of every paddock (2018-2024).
+    """Paddocks per farm (as in Figure 1C) and mean annual rainfall and temperature of every paddock (2018-2024).
     Colours are the five folds of run_holdout.py; the folds are formed from the farms only."""
     daily = pd.read_csv('data/daily.csv', usecols=['PADDOCK_ID', 'DATE', 'DAILY_RAIN', 'MAX_TEMP', 'MIN_TEMP'],
                         parse_dates=['DATE'])
