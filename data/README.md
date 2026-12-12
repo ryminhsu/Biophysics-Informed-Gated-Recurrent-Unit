@@ -17,7 +17,7 @@ The other columns are not used by the code.
 
 **`daily.csv`**: daily climate per paddock, 2018-2024 (`DAILY_RAIN`, `MAX_TEMP`, `MIN_TEMP`, `RH_TMAX`, `RH_TMIN`,
 `RADIATION`, `ET_TALL_CROP`), and `GREEN` on the observation dates. Input of Modvege (`baselines/modvege/`), of
-Figure 2 and of `plots.paddock_distribution`.
+Figure 2 and of the fold climate in `results.ipynb` (Section 2.3.8).
 
 **`modvege_parameters.csv`**: Modvege parameters calibrated per paddock on the training period, one row per
 paddock and `YEAR` (test year of the dataset). The columns `RUEmax`, `alpha_PAR`, `T0`, `T1`, `T2`, `SLA`,

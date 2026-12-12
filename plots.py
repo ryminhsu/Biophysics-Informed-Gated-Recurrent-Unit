@@ -202,49 +202,6 @@ def forecast_windows(dataset='D3', dpi=100, save=None):
         _finish(fig, save)
 
 
-def paddock_distribution(dpi=100, save=None):
-    """Paddocks per farm (as in Figure 1C) and mean annual rainfall and temperature of every paddock (2018-2024).
-    Colours are the five folds of run_holdout.py; the folds are formed from the farms only."""
-    daily = pd.read_csv('data/daily.csv', usecols=['PADDOCK_ID', 'DATE', 'DAILY_RAIN', 'MAX_TEMP', 'MIN_TEMP'],
-                        parse_dates=['DATE'])
-    daily = daily[(daily['DATE'] >= '2018-01-01') & (daily['DATE'] <= '2024-12-31')]
-    rain = daily.groupby(['PADDOCK_ID', daily['DATE'].dt.year])['DAILY_RAIN'].sum().groupby('PADDOCK_ID').mean()
-    temp = ((daily['MAX_TEMP'] + daily['MIN_TEMP']) / 2).groupby(daily['PADDOCK_ID']).mean()
-    fold = pd.read_csv('results/holdout_D3_forecasts.csv', usecols=['PADDOCK_ID', 'Fold']).drop_duplicates()
-    farm = pd.read_csv('data/paddock_farm.csv').set_index('PADDOCK_ID')['FARM_ID']
-    p = pd.DataFrame({'rain': rain, 'temp': temp, 'fold': fold.set_index('PADDOCK_ID')['Fold'], 'farm': farm}).dropna()
-    colours = ['#2E86C1', '#B45309', '#10B981', '#7C3AED', '#64748B']
-    markers = ['o', 's', '^', 'D', 'v']
-
-    with plt.style.context('seaborn-v0_8-whitegrid'), plt.rc_context({'font.sans-serif': ['Arial', 'Helvetica'],
-                                                                      'axes.edgecolor': '#D3D3D3'}):
-        fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.9), dpi=dpi, gridspec_kw={'width_ratios': [1.15, 1]})
-        sizes = p.groupby('farm').agg(n=('rain', 'size'), fold=('fold', 'first')).sort_values('n', ascending=False,
-                                                                                              kind='stable')
-        a.bar(np.arange(len(sizes)) + 1, sizes['n'], color=[colours[int(f) - 1] for f in sizes['fold']], width=0.75)
-        a.set_xlabel('Farm (ordered by number of paddocks)', fontsize=13)
-        a.set_ylabel('Number of paddocks', fontsize=13)
-        a.set_xticks([1, 5, 10, 15, 20, 25, len(sizes)])
-        a.set_title('(A) Paddocks per farm', fontsize=14, fontweight='bold', pad=8)
-        a.grid(axis='x', visible=False)
-        handles = []
-        for k in range(5):
-            g = p[p['fold'] == k + 1]
-            b.scatter(g['rain'], g['temp'], s=52, color=colours[k], marker=markers[k], alpha=0.85, edgecolor='white',
-                      linewidth=0.6)
-            handles.append(plt.Line2D([], [], marker=markers[k], linestyle='', markersize=9, color=colours[k],
-                                      label=f'Fold {k + 1}: {g["farm"].nunique()} farms, {len(g)} paddocks'))
-        b.set_xlabel('Mean annual rainfall (mm)', fontsize=13)
-        b.set_ylabel('Mean temperature (°C)', fontsize=13)
-        b.set_title('(B) Climate of the paddocks', fontsize=14, fontweight='bold', pad=8)
-        for ax in (a, b):
-            ax.tick_params(labelsize=12)
-        fig.legend(handles=handles, loc='lower center', ncol=3, fontsize=12, frameon=False, bbox_to_anchor=(0.5, -0.01))
-        plt.tight_layout(rect=(0, 0.13, 1, 1))
-        _finish(fig, save)
-    return p
-
-
 def bootstrap_box(resamples=10000, dpi=100, save=None):
     """Figure 5: boxplots of the difference in test R2 between Bio-GRU and each baseline over the paddock
     resamples of run_bootstrap.py (same seed); box: quartiles, line: median, whiskers: 95 % interval."""
